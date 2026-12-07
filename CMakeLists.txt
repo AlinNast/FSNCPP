@@ -1,0 +1,36 @@
+# CMakeLists.txt : the build description for the FSNCPP game AI project.
+# Visual Studio reads this file directly when you use "File > Open > Folder...",
+# so there is no .sln or .vcxproj to create by hand.
+
+cmake_minimum_required (VERSION 3.14)
+
+# Enable Hot Reload (Edit and Continue) for the Microsoft compiler when it is supported.
+if (POLICY CMP0141)
+  cmake_policy(SET CMP0141 NEW)
+  set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT "$<IF:$<AND:$<C_COMPILER_ID:MSVC>,$<CXX_COMPILER_ID:MSVC>>,$<$<CONFIG:Debug,RelWithDebInfo>:EditAndContinue>,$<$<CONFIG:Debug,RelWithDebInfo>:ProgramDatabase>>")
+endif()
+
+project ("FSNCPP")
+
+# Use the static C++ runtime so the executable runs without extra DLL files.
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+
+# Download and build raylib 5.5 automatically the first time CMake configures the project.
+# This is the same approach as the RayLibGameAI steering assignment.
+include(FetchContent)
+FetchContent_Declare(
+    raylib
+    URL https://github.com/raysan5/raylib/archive/refs/tags/5.5.zip
+)
+FetchContent_MakeAvailable(raylib)
+
+# Every .cpp and .h file we add to the project goes in this list.
+add_executable (FSNCPP
+    "Source/Main.cpp"
+)
+
+# Link our program against raylib (this also brings in winmm, opengl32 and the other system libraries raylib needs).
+target_link_libraries(FSNCPP raylib)
+
+# Compile with the C++20 standard.
+set_property(TARGET FSNCPP PROPERTY CXX_STANDARD 20)

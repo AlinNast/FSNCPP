@@ -1,0 +1,5 @@
+# Visual Studio local settings and caches
+.vs/
+# CMake build output (also contains the downloaded raylib source)
+out/
+build/
