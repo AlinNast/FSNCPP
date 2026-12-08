@@ -1,18 +1,33 @@
 // World.h : the World owns, updates and draws everything that exists in the game.
-//
-// Main.cpp only creates one World and calls Update and Draw on it every frame,
-// so all the game logic stays out of main.
-//
-// For now the World is empty: it only clears the background and shows some debug text.
-// The next steps add the Characters (step 2), and later the obstacles and the town locations.
 
 #pragma once
 
-#include "raylib.h"   // Vector2 (a 2D position) and Color
+#include <memory>                   // std::unique_ptr
+#include <string>                   // std::string
+#include <vector>                   // std::vector
+#include "raylib.h"                 // Vector2 (a 2D position) and Color
+#include "Character/Character.h"    // the characters that live in the world
 
 class World
 {
 public:
+    /// <summary>
+    /// Creates the world and the characters it starts with.
+    /// Needs the window to exist already (main creates the World after InitWindow),
+    /// because it places the first character in the middle of the window.
+    /// </summary>
+    World();
+
+    /// <summary>
+    /// Creates a new character, adds it to the world and returns it.
+    /// The World owns the character: it is deleted together with the World.
+    /// </summary>
+    /// <param name="name">Shown above the character.</param>
+    /// <param name="position">Where the centre of the character starts, in pixels.</param>
+    /// <param name="bodyColor">Colour of the body circle.</param>
+    /// <returns>The new character, so the caller can change it right away if needed.</returns>
+    Character& SpawnCharacter(const std::string& name, Vector2 position, Color bodyColor);
+
     /// <summary>
     /// Moves everything in the world forward by one frame.
     /// Called once per frame by the game loop in Main.cpp, before Draw.
@@ -28,9 +43,15 @@ public:
 
 private:
     /// <summary>
-    /// Draws the helper text: live mouse position, last click position and frame rate.
+    /// Draws the helper text: number of characters, last click position, test keys and frame rate.
     /// </summary>
     void DrawDebugInformation() const;
+
+    // Every character in the world.
+    // Each one is held by a unique_ptr, which means the World owns it and deletes it automatically.
+    // The characters themselves never move in memory when the list grows, so later the
+    // controllers and the steering can safely keep a pointer to a character.
+    std::vector<std::unique_ptr<Character>> characters;
 
     // Colour used to erase the screen at the start of every frame.
     Color backgroundColor = RAYWHITE;

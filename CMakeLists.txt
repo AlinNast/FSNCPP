@@ -29,6 +29,9 @@ add_executable (FSNCPP
     "Source/Main.cpp"
     "Source/World/World.h"
     "Source/World/World.cpp"
+    "Source/Character/Character.h"
+    "Source/Character/Character.cpp"
+    "Source/Steering/Kinematic.h"
 )
 
 # Lets every file include the others starting from the Source folder,
