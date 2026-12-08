@@ -7,7 +7,11 @@ World::World()
     // The window already exists, so its size is known
     const Vector2 windowCenter = { GetScreenWidth() / 2.0f, GetScreenHeight() / 2.0f };
 
-    SpawnCharacter("Anna", windowCenter, SKYBLUE);
+    Character& anna = SpawnCharacter("Anna", windowCenter, SKYBLUE);
+
+    // Temporary test for step 3: right at the start, send Anna to the top left area.
+    // She starts facing right, so she has to turn around while she speeds up.
+    anna.MoveTo({ 200.0f, 150.0f });
 }
 
 Character& World::SpawnCharacter(const std::string& name, Vector2 position, Color bodyColor)
@@ -31,17 +35,38 @@ void World::Update(float deltaTime)
         hasBeenClicked = true;
     }
 
-    // Temporary test while R is held down, every character turns clockwise.
-    // IsKeyDown is true on every frame the key is held (IsKeyPressed would only be true on the first one).
-    if (IsKeyDown(KEY_R))
+    // Temporary test keys for step 3, until the AIController takes over in step 4.
+    // M sends every character to the mouse, S stops them all.
+    if (IsKeyPressed(KEY_M))
     {
-        const float testTurnSpeed = 2.0f;
-
+        const Vector2 mousePosition = GetMousePosition();
         for (const std::unique_ptr<Character>& character : characters)
         {
-            // Multiplying by deltaTime turns the speed per second into the angle for this one frame.
-            character->SetOrientation(character->GetOrientation() + testTurnSpeed * deltaTime);
+            character->MoveTo(mousePosition);
         }
+    }
+    if (IsKeyPressed(KEY_S))
+    {
+        for (const std::unique_ptr<Character>& character : characters)
+        {
+            character->StopMoving();
+        }
+    }
+
+    // ---- Movement ----
+    
+    // Compute steering for every character before anybody moved
+    std::vector<SteeringOutput> steeringOutputs;
+    steeringOutputs.reserve(characters.size());   // make room once, instead of growing the list one by one
+
+    for (const std::unique_ptr<Character>& character : characters)
+    {
+        steeringOutputs.push_back(character->ComputeSteering()); // the one that actually computes
+    }
+    // and then apply it
+    for (std::size_t index = 0; index < characters.size(); ++index)
+    {
+        characters[index]->ApplySteering(steeringOutputs[index], deltaTime);
     }
 }
 
@@ -82,7 +107,7 @@ void World::DrawDebugInformation() const
     }
 
     // Reminder of the temporary test keys.
-    DrawText("Hold R to rotate the characters", textLeft, firstLineTop + 2 * lineHeight, fontSize, GRAY);
+    DrawText("M: move to the mouse    S: stop", textLeft, firstLineTop + 2 * lineHeight, fontSize, GRAY);
 
     // Frame rate in the top right corner.
     DrawFPS(GetScreenWidth() - 100, firstLineTop);
