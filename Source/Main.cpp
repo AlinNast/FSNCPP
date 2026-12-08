@@ -1,7 +1,9 @@
+// Main.cpp : entry point of the FSNCPP game AI project.
+// Main only opens the window and runs the game loop.
+// Everything that exists and happens in the game lives in the World (see World/World.h).
 
-#include "raylib.h"   // raylib: window, input and drawing functions
-#include <cstdio>     // std::printf, to write the clicked position in the console
-#include <vector>     // std::vector, to remember every clicked position
+#include "raylib.h"        // raylib: window, timing and drawing functions
+#include "World/World.h"   // the World owns, updates and draws everything in the game
 
 int main()
 {
@@ -10,41 +12,28 @@ int main()
     const int windowHeight = 720;
 
     // Create the window and the OpenGL context. Nothing can be drawn before this call.
-    InitWindow(windowWidth, windowHeight, "Test");
+    InitWindow(windowWidth, windowHeight, "FSNCPP - Game AI");
 
+    // Run the loop at 60 frames per second at most.
     SetTargetFPS(60);
 
+    // The one and only World. 
+    World world;
 
-    // The game loop: runs once per frame 
+    // The game loop: runs once per frame until the window is closed or Escape is pressed.
     while (!WindowShouldClose())
     {
-        /// ---------- INPUT -----------
+        const float deltaTime = GetFrameTime();
 
-		///// MOUSE INPUT
-        if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
-        {
-            // Position of the mouse cursor inside the window, in pixels from the top left corner.
-            Vector2 mousePosition = GetMousePosition();
-            DrawText(TextFormat("Mouse click: x = %.0f, y = %.0f", mousePosition.x, mousePosition.y), 10, 80, 20, GRAY);
+        //  Update (input, decisions, movement).
+        world.Update(deltaTime);
 
-
-        }
-
-        // ---------- Draw (show the data on screen) ----------
-
-        ClearBackground(RAYWHITE);      // Erase the previous frame
-        BeginDrawing();                 // Start a new frame
-
-        // Always show the live mouse position and the frame rate, handy for debugging.
-        Vector2 currentMousePosition = GetMousePosition();
-        DrawText(TextFormat("Mouse: x = %.0f, y = %.0f", currentMousePosition.x, currentMousePosition.y), 10, 40, 20, GRAY);
-        DrawFPS(windowWidth - 100, 10);
-
-
-        EndDrawing();                   // Show the finished frame on screen
+        // Draw
+        BeginDrawing();   // start a new frame
+        world.Draw();
+        EndDrawing();     // show the finished frame on screen
     }
 
-    // Close the window and release the OpenGL context.
     CloseWindow();
     return 0;
 }

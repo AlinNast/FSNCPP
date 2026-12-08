@@ -27,7 +27,13 @@ FetchContent_MakeAvailable(raylib)
 # Every .cpp and .h file we add to the project goes in this list.
 add_executable (FSNCPP
     "Source/Main.cpp"
+    "Source/World/World.h"
+    "Source/World/World.cpp"
 )
+
+# Lets every file include the others starting from the Source folder,
+# for example #include "World/World.h", wherever the including file is.
+target_include_directories(FSNCPP PRIVATE "Source")
 
 # Link our program against raylib (this also brings in winmm, opengl32 and the other system libraries raylib needs).
 target_link_libraries(FSNCPP raylib)
