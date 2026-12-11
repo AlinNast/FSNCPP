@@ -44,6 +44,10 @@ add_executable (FSNCPP
     "Source/Controllers/States/WalkState.cpp"
     "Source/Controllers/States/RunState.h"
     "Source/Controllers/States/RunState.cpp"
+    "Source/Controllers/States/DailyScheduleGlobalState.h"
+    "Source/Controllers/States/DailyScheduleGlobalState.cpp"
+    "Source/Core/GameClock.h"
+    "Source/Core/GameClock.cpp"
 )
 
 # Lets every file include the others starting from the Source folder,

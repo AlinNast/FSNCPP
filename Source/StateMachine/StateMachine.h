@@ -22,13 +22,36 @@ public:
     }
 
     /// <summary>
-    /// Called every frame: lets the current state do its job.
+    /// Called every simulation step: first the global state does its job, then the current state.
     /// </summary>
     void Update(float deltaTime)
     {
+        if (globalState != nullptr)
+        {
+            globalState->Execute(owner, deltaTime);
+        }
+
         if (currentState != nullptr)
         {
             currentState->Execute(owner, deltaTime);
+        }
+    }
+
+    /// <summary>
+    /// Sets the global state: a state that runs at every update next to the current state
+    /// </summary>
+    void SetGlobalState(State<OwnerType>* newGlobalState)
+    {
+        if (globalState != nullptr)
+        {
+            globalState->Exit(owner);
+        }
+
+        globalState = newGlobalState;
+
+        if (globalState != nullptr)
+        {
+            globalState->Enter(owner);
         }
     }
 
@@ -65,4 +88,7 @@ private:
 
     // The state running right now. Not owned: the states are singletons that live for the whole program.
     State<OwnerType>* currentState = nullptr;
+
+    // Runs at every update next to the current state, same as current state
+    State<OwnerType>* globalState = nullptr;
 };

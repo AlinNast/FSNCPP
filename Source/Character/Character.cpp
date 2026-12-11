@@ -33,8 +33,8 @@ static const char* MovementStatusToText(MovementStatus status)
     return "Unknown";   // never reached, but the compiler wants every path to return something
 }
 
-Character::Character(const std::string& name, Vector2 startPosition, Color bodyColor)
-    : name(name), bodyColor(bodyColor)   // copy the parameters into the members with the same names
+Character::Character(const World& world, const std::string& name, Vector2 startPosition, Color bodyColor)
+    : world(world), name(name), bodyColor(bodyColor)   // copy the parameters into the members with the same names
 {
     // The velocity and orientation keep their default values from Kinematic.h: standing still, facing right.
     kinematic.position = startPosition;
@@ -49,6 +49,11 @@ Character::~Character() = default;
 AIController& Character::GetController()
 {
     return *controller;
+}
+
+const World& Character::GetWorld() const
+{
+    return world;
 }
 
 void Character::SetOrientation(float newOrientation)

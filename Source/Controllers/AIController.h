@@ -9,13 +9,13 @@ class Character;   // forward declaration: AIController.cpp and the states inclu
 
 /// <summary>
 /// The states and what moves between them (for now):
-///   any state  -- key 1 -->  Run   (target = mouse position)
-///   any state  -- key 2 -->  Walk  (target = mouse position)
-///   any state  -- key 3 -->  Idle
+///   any state  -- clock reaches 08:00 -->  Run   (target = left side)
+///   any state  -- clock reaches 16:00 -->  Walk  (target = right side)
+///   any state  -- clock reaches 22:00 -->  Idle  (until 08:00)
+
 ///   Run        -- character arrived -->  Idle
 ///   Walk       -- character arrived -->  Idle
-/// The key transitions live in HandleTestKeys (they can happen from any state).
-/// The "arrived" transitions live inside WalkState and RunState.
+/// The clock transitions live in DailyScheduleGlobalState (the global state of the state machine).
 /// </summary>
 class AIController
 {
@@ -27,8 +27,8 @@ public:
     explicit AIController(Character& controlledCharacter);
 
     /// <summary>
-    /// Runs one frame
-    /// Called by the World every frame, before the steering.
+    /// Runs one simulation step of the state machine: the global state (daily schedule), then the current state.
+    /// Called by the World at every step, before the steering (several times per frame when time runs faster).
     /// </summary>
     void Update(float deltaTime);
 
@@ -43,6 +43,11 @@ public:
     Vector2 GetTargetPosition() const;
 
     /// <summary>
+    /// Changes where Walk and Run will send the character. Set it before changing to one of those states.
+    /// </summary>
+    void SetTargetPosition(Vector2 newTargetPosition);
+
+    /// <summary>
     /// The state machine, so a state can switch to another state (for example Walk to Idle).
     /// </summary>
     StateMachine<AIController>& GetStateMachine();
@@ -53,12 +58,7 @@ public:
     const char* GetCurrentStateName() const;
 
 private:
-    /// <summary>
-    /// Temporary: keys 1, 2 and 3 choose the next state. Later a decision tree will choose instead.
-    /// </summary>
-    void HandleTestKeys();
-
-    // The body this mind controls. A reference, because a controller always has exactly one character.
+    // The body this mind controls. 
     Character& character;
 
     // Where Walk and Run send the character.

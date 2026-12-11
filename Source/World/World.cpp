@@ -2,6 +2,7 @@
 
 #include "World/World.h"
 #include "Controllers/AIController.h"   // to run every character's controller
+#include <algorithm>                    // std::min
 
 World::World()
 {
@@ -14,7 +15,8 @@ World::World()
 Character& World::SpawnCharacter(const std::string& name, Vector2 position, Color bodyColor)
 {
     // std::make_unique creates the Character and wraps it in a unique_ptr,
-    characters.push_back(std::make_unique<Character>(name, position, bodyColor));
+    // *this is the World itself: every character knows the world it lives in.
+    characters.push_back(std::make_unique<Character>(*this, name, position, bodyColor));
 
     // back() is the last element of the list, which is the character we just added.
     // The * turns the unique_ptr into the Character it points to.
@@ -26,11 +28,37 @@ void World::Update(float deltaTime)
 {
 
 	// ---- Input ----
-    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+
+    // Speed of time: 0 doubles it, 9 halves it (the clock keeps it between x1 and x8).
+    if (IsKeyPressed(KEY_ZERO))
     {
-        lastClickPosition = GetMousePosition();   // pixels from the top left corner of the window
-        hasBeenClicked = true;
+        clock.SpeedUp();
     }
+    if (IsKeyPressed(KEY_NINE))
+    {
+        clock.SlowDown();
+    }
+
+   
+
+    // ---- Simulation ----
+    // thep the time, if a fare took too long its stepTime is limited to 0.1 seconds
+    const float stepTime = std::min(deltaTime, 0.1f);
+
+    // Faster time = more steps per frame: at x4 the clock, the AI and the movement all run 4 times
+    // per frame, so the whole world speeds up together. Several normal steps instead of one 4 times
+    // longer step keeps the steering accurate (one big step would overshoot the destination).
+    for (int step = 0; step < clock.GetSpeedMultiplier(); ++step)
+    {
+        SimulateStep(stepTime);
+    }
+}
+
+// the whole updates are moved in here so time simulation can happen separate of the render
+void World::SimulateStep(float deltaTime)
+{
+    // ---- Time ----
+    clock.Advance(deltaTime);
 
     // ---- AI ----
     // Every controller runs its state machine first. A state may give its character a new order
@@ -69,8 +97,31 @@ void World::Draw() const
         character->Draw();
     }
 
-    // The debug text is drawn last so it stays on top of everything else.
+    // The clock and the debug text are drawn last so they stay on top of everything else.
+    DrawClock();
     DrawDebugInformation();
+}
+
+const GameClock& World::GetClock() const
+{
+    return clock;
+}
+
+void World::DrawClock() const
+{
+    const int rightMargin = 10;   // pixels between the text and the right edge of the window
+
+    // day and time in 24 hour format. %02d writes at least 2 digits, so 7:05 shows as 07:05.
+    const char* timeText = TextFormat("Day %d   %02d:%02d", clock.GetDay(), clock.GetHour(), clock.GetMinute());
+    const int timeFontSize = 30;
+    const int timeLeft = GetScreenWidth() - MeasureText(timeText, timeFontSize) - rightMargin;   // right aligned
+    DrawText(timeText, timeLeft, 10, timeFontSize, DARKGRAY);
+
+    // the speed of time and its keys.
+    const char* speedText = TextFormat("Speed x%d   (9 slower, 0 faster)", clock.GetSpeedMultiplier());
+    const int speedFontSize = 20;
+    const int speedLeft = GetScreenWidth() - MeasureText(speedText, speedFontSize) - rightMargin;
+    DrawText(speedText, speedLeft, 45, speedFontSize, GRAY);
 }
 
 void World::DrawDebugInformation() const
@@ -81,20 +132,8 @@ void World::DrawDebugInformation() const
     const int lineHeight = 30;    // vertical distance between two lines of text
     const int fontSize = 20;
 
-    // How many characters live in the world. size() returns a size_t, %d needs an int, hence the cast.
-    DrawText(TextFormat("Characters: %d", static_cast<int>(characters.size())),
-        textLeft, firstLineTop, fontSize, GRAY);
+   
 
-    // where the last click happened.
-    if (hasBeenClicked)
-    {
-        DrawText(TextFormat("Last click: x = %.0f, y = %.0f", lastClickPosition.x, lastClickPosition.y),
-            textLeft, firstLineTop + lineHeight, fontSize, GRAY);
-    }
-
-    // Temporary test keys.
-    DrawText("1: run to the mouse    2: walk to the mouse    3: stop", textLeft, firstLineTop + 2 * lineHeight, fontSize, GRAY);
-
-    // Frame rate in the top right corner.
-    DrawFPS(GetScreenWidth() - 100, firstLineTop);
+    // Frame rate in the top right corner, under the clock.
+    DrawFPS(GetScreenWidth() - 100, 80);
 }

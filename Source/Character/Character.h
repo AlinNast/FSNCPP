@@ -9,6 +9,7 @@
 #include "Steering/Steering.h"  // SteeringOutput and the steering functions (Arrive, Brake)
 
 class AIController;   // forward declaration: the full class is only needed in Character.cpp
+class World;          // forward declaration: World.h includes Character.h, so Character.h cannot include World.h
 
 /// <summary>
 /// What the character's movement is doing right now.
@@ -27,10 +28,11 @@ public:
     /// <summary>
     /// Creates a character standing still at startPosition, facing right.
     /// </summary>
+    /// <param name="world">The world the character lives in. Through it the character knows the time (and later the other characters).</param>
     /// <param name="name">Shown above the character, and later used in the messages between characters.</param>
     /// <param name="startPosition">Where the centre of the character starts, in pixels.</param>
     /// <param name="bodyColor">Colour of the body circle, so the characters are easy to tell apart.</param>
-    Character(const std::string& name, Vector2 startPosition, Color bodyColor);
+    Character(const World& world, const std::string& name, Vector2 startPosition, Color bodyColor);
 
     /// <summary>
     /// Destroys the character and its controller.
@@ -52,6 +54,11 @@ public:
     /// The mind of this character. The World calls its Update every frame.
     /// </summary>
     AIController& GetController();
+
+    /// <summary>
+    /// The world this character lives in. Read only: for example the AI reads the time with GetWorld().GetClock().
+    /// </summary>
+    const World& GetWorld() const;
 
     // ---------------- Movement commands (what the controller's states call) ----------------
 
@@ -156,6 +163,9 @@ private:
     /// Changes the status from Moving to Arrived once the character is close enough to its destination.
     /// </summary>
     void CheckIfArrived();
+
+    // The world this character lives in. A reference, because a character always lives in exactly one world.
+    const World& world;
 
     // Shown above the character.
     std::string name;

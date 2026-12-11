@@ -7,6 +7,7 @@
 #include <vector>                   // std::vector
 #include "raylib.h"                 // Vector2 (a 2D position) and Color
 #include "Character/Character.h"    // the characters that live in the world
+#include "Core/GameClock.h"         // the time of the world
 
 class World
 {
@@ -29,7 +30,8 @@ public:
     Character& SpawnCharacter(const std::string& name, Vector2 position, Color bodyColor);
 
     /// <summary>
-    /// Moves everything in the world forward by one frame.
+    /// Moves everything in the world forward by one frame: reads the keys, then runs one simulation step
+    /// per speed level (x1 = 1 step, x8 = 8 steps), so faster time makes everything happen faster.
     /// Called once per frame by the game loop in Main.cpp, before Draw.
     /// </summary>
     /// <param name="deltaTime">Seconds since the previous frame (about 0.016 at 60 frames per second).</param>
@@ -41,11 +43,30 @@ public:
     /// </summary>
     void Draw() const;
 
+    /// <summary>
+    /// The time of the world. Everyone reads it from here, for example the characters' AI.
+    /// </summary>
+    const GameClock& GetClock() const;
+
 private:
     /// <summary>
-    /// Draws the helper text: number of characters, last click position, test keys and frame rate.
+    /// One simulation step: the clock moves forward, every AI decides, then every character moves.
+    /// </summary>
+    /// <param name="deltaTime">Real seconds this step stands for (one frame time).</param>
+    void SimulateStep(float deltaTime);
+
+    /// <summary>
+    /// Draws the clock in the top right corner: day, time and speed.
+    /// </summary>
+    void DrawClock() const;
+
+    /// <summary>
+    /// Draws the helper text: number of characters, last click position, test keys, schedule and frame rate.
     /// </summary>
     void DrawDebugInformation() const;
+
+    // The time of the world. Starts on day 1 at 07:55, five minutes before the first event of the schedule.
+    GameClock clock{ 7, 55 };
 
     // Every character in the world.
     // Each one is held by a unique_ptr, which means the World owns it and deletes it automatically.
