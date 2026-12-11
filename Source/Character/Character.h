@@ -2,19 +2,22 @@
 
 #pragma once
 
+#include <memory>               // std::unique_ptr, for the controller
 #include <string>               // std::string, for the name
 #include "raylib.h"             // Vector2 and Color
 #include "Steering/Kinematic.h" // position, velocity and orientation
 #include "Steering/Steering.h"  // SteeringOutput and the steering functions (Arrive, Brake)
 
+class AIController;   // forward declaration: the full class is only needed in Character.cpp
+
 /// <summary>
 /// What the character's movement is doing right now.
-/// The AIController (step 4) and later the state machine read it, for example to know when it arrived.
+/// The states of the AIController read it, for example WalkState waits for Arrived.
 /// </summary>
 enum class MovementStatus
 {
     Idle,      // no destination: at the start, or after StopMoving()
-    Moving,    // walking to the destination given to MoveTo()
+    Moving,    // going to the destination given to WalkTo() or RunTo()
     Arrived    // reached the destination and stays there
 };
 
@@ -30,22 +33,41 @@ public:
     Character(const std::string& name, Vector2 startPosition, Color bodyColor);
 
     /// <summary>
+    /// Destroys the character and its controller.
+    /// It is written in Character.cpp, where AIController is fully known,
+    /// because deleting the controller (held by a unique_ptr) needs the full class.
+    /// </summary>
+    ~Character();
+
+    /// <summary>
     /// Draws the character: a filled circle for the body, a small triangle (the "nose")
-    /// sticking out of the front so you can see where it faces, its name above it
-    /// and its movement status below it. While moving, it also draws where it is going.
+    /// sticking out of the front so you can see where it faces, its name above it,
+    /// and below it the state of its controller and its movement status.
+    /// While moving, it also draws where it is going.
     /// Must be called between BeginDrawing() and EndDrawing().
     /// </summary>
     void Draw() const;
 
-    // ---------------- Movement commands (what the AIController will call) ----------------
+    /// <summary>
+    /// The mind of this character. The World calls its Update every frame.
+    /// </summary>
+    AIController& GetController();
+
+    // ---------------- Movement commands (what the controller's states call) ----------------
 
     /// <summary>
-    /// Start walking to destination. The steering (Arrive) speeds up, turns towards it,
+    /// Start walking (walkSpeed) to the destination. The steering (Arrive) speeds up, turns towards it,
     /// slows down near it and stops on it, then the status becomes Arrived.
-    /// Calling it again while moving simply changes the destination.
+    /// Calling it again while moving simply changes the destination and the speed.
     /// </summary>
     /// <param name="newDestination">Where to go, in pixels from the top left corner of the window.</param>
-    void MoveTo(Vector2 newDestination);
+    void WalkTo(Vector2 newDestination);
+
+    /// <summary>
+    /// Same as WalkTo, but at runSpeed.
+    /// </summary>
+    /// <param name="newDestination">Where to go, in pixels from the top left corner of the window.</param>
+    void RunTo(Vector2 newDestination);
 
     /// <summary>
     /// Forget the destination and brake smoothly to a stop. The status becomes Idle.
@@ -103,7 +125,8 @@ public:
     const Kinematic& GetKinematic() const;
 
     /// <summary>
-    /// The fastest the character can walk, in pixels per second.
+    /// The speed the character aims for right now, in pixels per second:
+    /// walkSpeed after WalkTo, runSpeed after RunTo. Arrive uses it as its top speed.
     /// </summary>
     float GetMaxSpeed() const;
 
@@ -113,6 +136,11 @@ public:
     float GetMaxAcceleration() const;
 
 private:
+    /// <summary>
+    /// What WalkTo and RunTo share: remember the destination and the speed, and set the status to Moving.
+    /// </summary>
+    void StartMovingTo(Vector2 newDestination, float speed);
+
     /// <summary>
     /// Turns the character a little towards the direction it moves (at most maxRotationSpeed),
     /// so it never moves sideways or backwards for long and the turn looks smooth.
@@ -136,7 +164,7 @@ private:
     Kinematic kinematic;
 
     // Size of the body circle in pixels. Later also used for collisions and avoidance.
-    float radius = 15.0f;
+    float radius = 5.0f;
 
     // Fill colour of the body circle, chosen when the character is created.
     Color bodyColor;
@@ -144,15 +172,22 @@ private:
     // Colour of the body outline, the nose and the name.
     Color outlineColor = DARKGRAY;
 
-    // ---- Movement settings (the same values as the steering assignment) ----
-    float maxSpeed = 200.0f;            // pixels per second
+    // ---- Movement settings ----
+    float walkSpeed = 100.0f;           // pixels per second when walking
+    float runSpeed = 220.0f;            // pixels per second when running, also the fastest the body can ever go
     float maxAcceleration = 400.0f;     // pixels per second, per second
     float maxRotationSpeed = 10.0f;     // radians per second, how fast the body turns to face where it goes
     float minimumFacingSpeed = 1.0f;    // pixels per second, slower than this it stops turning so it does not spin on the spot
     float arrivalRadius = 10.0f;        // pixels, this close to the destination counts as arrived
-    float slowDownRadius = 200.0f;      // pixels, this close to the destination it starts slowing down
+    float slowDownRadius = 100.0f;      // pixels, this close to the destination it starts slowing down
 
     // ---- Movement state ----
     MovementStatus movementStatus = MovementStatus::Idle;
-    Vector2 destination = { 0.0f, 0.0f };   // where MoveTo() sends it, only used while Moving
+    Vector2 destination = { 0.0f, 0.0f };   // where WalkTo() or RunTo() sends it, only used while Moving
+    float maxSpeed = 100.0f;                // the speed it aims for right now: walkSpeed or runSpeed
+
+    // ---- Mind ----
+    // The controller that gives this body its orders. The character owns it,
+    // so it is deleted together with the character.
+    std::unique_ptr<AIController> controller;
 };

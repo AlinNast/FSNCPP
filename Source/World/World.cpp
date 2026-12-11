@@ -1,17 +1,14 @@
 // World.cpp : what the World does every frame (see World.h for the overview).
 
 #include "World/World.h"
+#include "Controllers/AIController.h"   // to run every character's controller
 
 World::World()
 {
     // The window already exists, so its size is known
     const Vector2 windowCenter = { GetScreenWidth() / 2.0f, GetScreenHeight() / 2.0f };
 
-    Character& anna = SpawnCharacter("Anna", windowCenter, SKYBLUE);
-
-    // Temporary test for step 3: right at the start, send Anna to the top left area.
-    // She starts facing right, so she has to turn around while she speeds up.
-    anna.MoveTo({ 200.0f, 150.0f });
+    SpawnCharacter("Anna", windowCenter, SKYBLUE);
 }
 
 Character& World::SpawnCharacter(const std::string& name, Vector2 position, Color bodyColor)
@@ -35,22 +32,11 @@ void World::Update(float deltaTime)
         hasBeenClicked = true;
     }
 
-    // Temporary test keys for step 3, until the AIController takes over in step 4.
-    // M sends every character to the mouse, S stops them all.
-    if (IsKeyPressed(KEY_M))
+    // ---- AI ----
+    // Every controller runs its state machine first. A state may give its character a new order
+    for (const std::unique_ptr<Character>& character : characters)
     {
-        const Vector2 mousePosition = GetMousePosition();
-        for (const std::unique_ptr<Character>& character : characters)
-        {
-            character->MoveTo(mousePosition);
-        }
-    }
-    if (IsKeyPressed(KEY_S))
-    {
-        for (const std::unique_ptr<Character>& character : characters)
-        {
-            character->StopMoving();
-        }
+        character->GetController().Update(deltaTime);
     }
 
     // ---- Movement ----
@@ -106,8 +92,8 @@ void World::DrawDebugInformation() const
             textLeft, firstLineTop + lineHeight, fontSize, GRAY);
     }
 
-    // Reminder of the temporary test keys.
-    DrawText("M: move to the mouse    S: stop", textLeft, firstLineTop + 2 * lineHeight, fontSize, GRAY);
+    // Temporary test keys.
+    DrawText("1: run to the mouse    2: walk to the mouse    3: stop", textLeft, firstLineTop + 2 * lineHeight, fontSize, GRAY);
 
     // Frame rate in the top right corner.
     DrawFPS(GetScreenWidth() - 100, firstLineTop);

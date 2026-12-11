@@ -1,5 +1,6 @@
 
 #include "Character/Character.h"
+#include "Controllers/AIController.h"   // the full class, needed to create and delete the controller
 #include "raymath.h"   // Vector2Add, Vector2Scale, Vector2Rotate, Vector2Length, Vector2Distance
 #include <algorithm>   // std::clamp
 #include <cmath>       // cosf, sinf, atan2f
@@ -37,6 +38,17 @@ Character::Character(const std::string& name, Vector2 startPosition, Color bodyC
 {
     // The velocity and orientation keep their default values from Kinematic.h: standing still, facing right.
     kinematic.position = startPosition;
+
+    
+    controller = std::make_unique<AIController>(*this);
+}
+
+// Deconstrucotr
+Character::~Character() = default;
+
+AIController& Character::GetController()
+{
+    return *controller;
 }
 
 void Character::SetOrientation(float newOrientation)
@@ -72,11 +84,24 @@ float Character::GetMaxAcceleration() const
 
 // ---------------- Movement commands ----------------
 
-void Character::MoveTo(Vector2 newDestination)
+void Character::WalkTo(Vector2 newDestination)
+{
+    StartMovingTo(newDestination, walkSpeed);
+}
+
+void Character::RunTo(Vector2 newDestination)
+{
+    StartMovingTo(newDestination, runSpeed);
+}
+
+void Character::StartMovingTo(Vector2 newDestination, float speed)
 {
     // the destination is clamped so it doesetn get get stuck to the edge
     destination.x = std::clamp(newDestination.x, radius, static_cast<float>(GetScreenWidth()) - radius);
     destination.y = std::clamp(newDestination.y, radius, static_cast<float>(GetScreenHeight()) - radius);
+
+    // The top speed Arrive aims for, walking or running.
+    maxSpeed = speed;
 
     movementStatus = MovementStatus::Moving;
 }
@@ -117,8 +142,8 @@ void Character::ApplySteering(const SteeringOutput& steering, float deltaTime)
     // Change the velocity with the steering: new velocity = velocity + acceleration * time.
     kinematic.velocity = Vector2Add(kinematic.velocity, Vector2Scale(steering.linearAcceleration, deltaTime));
 
-    // Never walk faster than maxSpeed.
-    kinematic.velocity = Steering::LimitLength(kinematic.velocity, maxSpeed);
+	// Speed change between walking and running is instant, so the velocity is clamped to the current maxSpeed.
+    kinematic.velocity = Steering::LimitLength(kinematic.velocity, runSpeed);
 
     // Face where it is going.
     TurnToFaceMovement(deltaTime);
@@ -235,8 +260,9 @@ void Character::Draw() const
     const int textTop = static_cast<int>(position.y - radius - noseLength) - fontSize - 4;
     DrawText(name.c_str(), textLeft, textTop, fontSize, outlineColor);
 
-    // ---- Movement status: centred below the body, low enough that the nose never covers it ----
-    const char* statusText = MovementStatusToText(movementStatus);
+    // ---- Below the body: the state of the mind (controller), then the status of the body (movement) ----
+    // For example "Walk (Moving)". Low enough that the nose never covers it.
+    const char* statusText = TextFormat("%s (%s)", controller->GetCurrentStateName(), MovementStatusToText(movementStatus));
     const int statusFontSize = 12;
     const int statusWidth = MeasureText(statusText, statusFontSize);
     const int statusLeft = static_cast<int>(position.x) - statusWidth / 2;

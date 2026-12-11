@@ -34,6 +34,16 @@ add_executable (FSNCPP
     "Source/Steering/Kinematic.h"
     "Source/Steering/Steering.h"
     "Source/Steering/Steering.cpp"
+    "Source/StateMachine/State.h"
+    "Source/StateMachine/StateMachine.h"
+    "Source/Controllers/AIController.h"
+    "Source/Controllers/AIController.cpp"
+    "Source/Controllers/States/IdleState.h"
+    "Source/Controllers/States/IdleState.cpp"
+    "Source/Controllers/States/WalkState.h"
+    "Source/Controllers/States/WalkState.cpp"
+    "Source/Controllers/States/RunState.h"
+    "Source/Controllers/States/RunState.cpp"
 )
 
 # Lets every file include the others starting from the Source folder,

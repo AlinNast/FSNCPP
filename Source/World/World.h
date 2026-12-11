@@ -57,7 +57,7 @@ private:
     Color backgroundColor = RAYWHITE;
 
     // Where the left mouse button was clicked last, so it can be shown on screen every frame.
-    // Temporary: in step 4 the clicks go to the ClickToMoveController instead.
+    // Only shown on screen for now. The keys 1, 2 and 3 (in AIController) give the orders.
     Vector2 lastClickPosition = { 0.0f, 0.0f };
 
     // False until the first click, so the debug text can say "none yet" instead of showing (0, 0).
