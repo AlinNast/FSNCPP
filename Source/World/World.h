@@ -8,6 +8,7 @@
 #include "raylib.h"                 // Vector2 (a 2D position) and Color
 #include "Character/Character.h"    // the characters that live in the world
 #include "Core/GameClock.h"         // the time of the world
+#include "World/Building.h"         // the buildings of the town (factory and houses)
 
 class World
 {
@@ -74,12 +75,11 @@ private:
     // controllers and the steering can safely keep a pointer to a character.
     std::vector<std::unique_ptr<Character>> characters;
 
+    // Every building in the world 
+    std::vector<Building> buildings;
+
     // Colour used to erase the screen at the start of every frame.
     Color backgroundColor = RAYWHITE;
-
-    // Where the left mouse button was clicked last, so it can be shown on screen every frame.
-    // Only shown on screen for now. The keys 1, 2 and 3 (in AIController) give the orders.
-    Vector2 lastClickPosition = { 0.0f, 0.0f };
 
     // False until the first click, so the debug text can say "none yet" instead of showing (0, 0).
     bool hasBeenClicked = false;

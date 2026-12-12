@@ -9,6 +9,10 @@ World::World()
     // The window already exists, so its size is known
     const Vector2 windowCenter = { GetScreenWidth() / 2.0f, GetScreenHeight() / 2.0f };
 
+    // ---- Buildings ----
+    buildings.emplace_back("Factory", BuildingType::Factory, Rectangle{ 40.0f, 60.0f, 280.0f, 180.0f }, WallSide::Bottom);
+
+    // ---- Characters ----
     SpawnCharacter("Anna", windowCenter, SKYBLUE);
 }
 
@@ -87,9 +91,13 @@ void World::Draw() const
     // Erase the previous frame.
     ClearBackground(backgroundColor);
 
-    // obstacles here later
+    // The buildings 
+    for (const Building& building : buildings)
+    {
+        building.Draw();
+    }
 
-    // The characters are drawn after the obstacles, so they are always on top of them.
+    // The characters 
     for (const std::unique_ptr<Character>& character : characters)
     {
         character->Draw();

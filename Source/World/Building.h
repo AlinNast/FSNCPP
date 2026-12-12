@@ -100,7 +100,28 @@ public:
     // How far in front of the door the entrance point is, in pixels.
     static constexpr float entranceDistance = 15.0f;
 
+    // ---------------- Drawing ----------------
+
+    /// <summary>
+    /// Draws the building seen from above: a light floor, three solid walls, the door wall with
+    /// a gap of doorWidth pixels in its middle, and the name of the building above it.
+    /// Must be called between BeginDrawing() and EndDrawing(). The World calls it once per frame from World::Draw.
+    /// </summary>
+    void Draw() const;
+
+    // How thick the walls are, in pixels. The walls are drawn inside the footprint, so the
+    // outside edge of every wall is exactly the edge of the footprint.
+    static constexpr float wallThickness = 4.0f;
+
 private:
+    /// <summary>
+    /// Draws one wall. A solid wall is one rectangle. The door wall is two rectangles,
+    /// one on each side of the door, so the gap between them is the door.
+    /// </summary>
+    /// <param name="side">Which of the four walls to draw.</param>
+    /// <param name="wallColor">Colour of the wall.</param>
+    void DrawWall(WallSide side, Color wallColor) const;
+
     // Unique name, Never changes.
     std::string name;
 

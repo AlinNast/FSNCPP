@@ -90,3 +90,107 @@ Vector2 Building::GetEntrancePosition() const
 
     return entrancePosition;
 }
+
+// ---------------- Drawing ----------------
+
+/// <summary>
+/// The wall colour of each type of building
+/// </summary>
+static Color GetWallColor(BuildingType type)
+{
+    switch (type)
+    {
+    case BuildingType::Factory: return DARKGRAY;   // grey concrete
+    case BuildingType::House:   return BROWN;      // wooden house
+    }
+
+    // Never reached, same reason as in GetDoorPosition.
+    return BLACK;
+}
+
+void Building::Draw() const
+{
+    const Color wallColor = GetWallColor(type);
+
+    // The floor - colourde with a fade of the walls
+    const float floorTransparency = 0.15f;   // 0 is invisible, 1 is the full wall colour
+    DrawRectangleRec(footprint, Fade(wallColor, floorTransparency));
+
+    // The four walls. DrawWall leaves the gap for the door in the door wall.
+    DrawWall(WallSide::Top, wallColor);
+    DrawWall(WallSide::Bottom, wallColor);
+    DrawWall(WallSide::Left, wallColor);
+    DrawWall(WallSide::Right, wallColor);
+
+    // The name
+    const int fontSize = 20;
+    const int gapAboveBuilding = 4;   // pixels between the bottom of the text and the top wall
+    const int nameWidth = MeasureText(name.c_str(), fontSize);
+    const int nameLeft = static_cast<int>(footprint.x + footprint.width / 2.0f) - nameWidth / 2;
+    const int nameTop = static_cast<int>(footprint.y) - fontSize - gapAboveBuilding;
+    DrawText(name.c_str(), nameLeft, nameTop, fontSize, wallColor);
+}
+
+void Building::DrawWall(WallSide side, Color wallColor) const
+{
+    // First the whole wall as one rectangle, lying inside the footprint along the chosen edge.
+    Rectangle wall = { 0.0f, 0.0f, 0.0f, 0.0f };
+
+	// then the rectangle is moved to the right place depending on which wall it is.
+    switch (side)
+    {
+    case WallSide::Top:
+        wall = { footprint.x, footprint.y, footprint.width, wallThickness };
+        break;
+    case WallSide::Bottom:
+        wall = { footprint.x, footprint.y + footprint.height - wallThickness, footprint.width, wallThickness };
+        break;
+    case WallSide::Left:
+        wall = { footprint.x, footprint.y, wallThickness, footprint.height };
+        break;
+    case WallSide::Right:
+        wall = { footprint.x + footprint.width - wallThickness, footprint.y, wallThickness, footprint.height };
+        break;
+    }
+
+    // A solid wall is drawn in one piece.
+    if (side != doorSide)
+    {
+        DrawRectangleRec(wall, wallColor);
+        return;
+    }
+
+    // The door wall is drawn in two pieces, one on each side of the door.
+    // The door is doorWidth pixels wide and centred on GetDoorPosition().
+    const Vector2 doorPosition = GetDoorPosition();
+    const float halfDoorWidth = doorWidth / 2.0f;
+
+    // Top and bottom walls run left to right, so the door gap is cut along x.
+    const bool wallRunsLeftToRight = (side == WallSide::Top || side == WallSide::Bottom);
+
+    if (wallRunsLeftToRight)
+    {
+        const float doorLeftEdge = doorPosition.x - halfDoorWidth;
+        const float doorRightEdge = doorPosition.x + halfDoorWidth;
+        const float wallRightEnd = wall.x + wall.width;
+
+        // Piece on the left of the door: from the left end of the wall to the door.
+        DrawRectangleRec({ wall.x, wall.y, doorLeftEdge - wall.x, wall.height }, wallColor);
+
+        // Piece on the right of the door: from the door to the right end of the wall.
+        DrawRectangleRec({ doorRightEdge, wall.y, wallRightEnd - doorRightEdge, wall.height }, wallColor);
+    }
+    else
+    {
+        // Left and right walls run top to bottom, so the door gap is cut along y.
+        const float doorTopEdge = doorPosition.y - halfDoorWidth;
+        const float doorBottomEdge = doorPosition.y + halfDoorWidth;
+        const float wallBottomEnd = wall.y + wall.height;
+
+        // Piece above the door: from the top end of the wall to the door.
+        DrawRectangleRec({ wall.x, wall.y, wall.width, doorTopEdge - wall.y }, wallColor);
+
+        // Piece below the door: from the door to the bottom end of the wall.
+        DrawRectangleRec({ wall.x, doorBottomEdge, wall.width, wallBottomEnd - doorBottomEdge }, wallColor);
+    }
+}
