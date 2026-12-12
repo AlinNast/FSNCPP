@@ -1,0 +1,118 @@
+// Building.h : one building of the town (a house or the factory), described by data only.
+//
+// There is one Building class for every kind of building (no inheritance). 
+#pragma once
+
+#include <string>     // std::string, for the name and the owner
+#include "raylib.h"   // Rectangle and Vector2
+
+/// <summary>
+///How the AI identifies what the buiding is for
+/// </summary>
+enum class BuildingType
+{
+    House,     
+    Factory    
+};
+
+/// <summary>
+/// One of the four walls of a building, seen from above on the screen.
+/// Used to say which wall has the door in it.
+/// </summary>
+enum class WallSide
+{
+    Top,       // the wall at the top of the screen (smallest y)
+    Bottom,    // the wall at the bottom of the screen (biggest y)
+    Left,      // the wall on the left of the screen (smallest x)
+    Right      // the wall on the right of the screen (biggest x)
+};
+
+class Building
+{
+public:
+    /// <summary>
+    /// Creates a building. It never moves or changes shape after this.
+    /// </summary>
+    /// <param name="name">Unique name, also used to find the building, for example "Factory" or "House_1".</param>
+    /// <param name="type">House or Factory.</param>
+    /// <param name="footprint">The rectangle the building covers on the ground, in pixels from the top left corner of the window.</param>
+    /// <param name="doorSide">Which of the four walls has the door. The three other walls are solid.</param>
+    /// <param name="ownerName">Name of the character who owns it. Empty (the default) means nobody owns it, like the factory.</param>
+    Building(const std::string& name, BuildingType type, Rectangle footprint, WallSide doorSide, const std::string& ownerName = "");
+
+    // ---------------- What the building is ----------------
+
+    /// <summary>
+    /// The unique name of the building
+    /// </summary>
+    const std::string& GetName() const;
+
+    /// <summary>
+    /// House or Factory.
+    /// </summary>
+    BuildingType GetType() const;
+
+    /// <summary>
+    /// The rectangle the building covers, in pixels: x and y are its top left corner.
+    /// </summary>
+    Rectangle GetFootprint() const;
+
+    // ---------------- Owner ----------------
+
+    /// <summary>
+    /// The name of the character who owns this building, or an empty text if nobody owns it.
+    /// </summary>
+    const std::string& GetOwnerName() const;
+
+    /// <summary>
+    /// Gives the building to a character, for example when the World gives each character a house (step 5).
+    /// Pass an empty text to take the building away from its owner.
+    /// </summary>
+    /// <param name="newOwnerName">The name of the new owner, exactly as the character is named.</param>
+    void SetOwnerName(const std::string& newOwnerName);
+
+    /// <summary>
+    /// True when a character owns this building.
+    /// </summary>
+    bool HasOwner() const;
+
+    // ---------------- Door ----------------
+
+    /// <summary>
+    /// Which wall the door is in.
+    /// </summary>
+    WallSide GetDoorSide() const;
+
+    /// <summary>
+    /// The middle of the door, exactly on the wall.
+    /// Usef later for pathfinding
+    /// </summary>
+    Vector2 GetDoorPosition() const;
+
+    /// <summary>
+	/// This is actually the point where a character should go to enter the building. It is in front of the door, not on the wall.
+    /// </summary>
+    Vector2 GetEntrancePosition() const;
+
+    // Width of the gap in the door wall, in pixels. 
+    static constexpr float doorWidth = 24.0f;
+
+    // How far in front of the door the entrance point is, in pixels.
+    static constexpr float entranceDistance = 15.0f;
+
+private:
+    // Unique name, Never changes.
+    std::string name;
+
+    //  Never changes.
+    BuildingType type;
+
+    // The ground the building covers, in pixels. Never changes.
+    Rectangle footprint;
+
+    // The wall that has the door. Never changes.
+    WallSide doorSide;
+
+    // The name of the character who owns it. Empty means nobody owns it.
+    std::string ownerName;
+};

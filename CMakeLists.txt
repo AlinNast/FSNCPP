@@ -29,6 +29,8 @@ add_executable (FSNCPP
     "Source/Main.cpp"
     "Source/World/World.h"
     "Source/World/World.cpp"
+    "Source/World/Building.h"
+    "Source/World/Building.cpp"
     "Source/Character/Character.h"
     "Source/Character/Character.cpp"
     "Source/Steering/Kinematic.h"

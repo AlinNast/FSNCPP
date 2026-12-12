@@ -45,9 +45,7 @@ void World::Update(float deltaTime)
     // thep the time, if a fare took too long its stepTime is limited to 0.1 seconds
     const float stepTime = std::min(deltaTime, 0.1f);
 
-    // Faster time = more steps per frame: at x4 the clock, the AI and the movement all run 4 times
-    // per frame, so the whole world speeds up together. Several normal steps instead of one 4 times
-    // longer step keeps the steering accurate (one big step would overshoot the destination).
+	// The actual update happens in simulate steps, so faster time makes everything happen faster.
     for (int step = 0; step < clock.GetSpeedMultiplier(); ++step)
     {
         SimulateStep(stepTime);
