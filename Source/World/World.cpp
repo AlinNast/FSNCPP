@@ -10,10 +10,64 @@ World::World()
     const Vector2 windowCenter = { GetScreenWidth() / 2.0f, GetScreenHeight() / 2.0f };
 
     // ---- Buildings ----
-    buildings.emplace_back("Factory", BuildingType::Factory, Rectangle{ 40.0f, 60.0f, 280.0f, 180.0f }, WallSide::Bottom);
+    CreateBuildings();
 
     // ---- Characters ----
     SpawnCharacter("Anna", windowCenter, SKYBLUE);
+}
+
+void World::CreateBuildings()
+{
+    // Empty space kept between the buildings and the edges of the window, in pixels.
+    const float leftMargin = 40.0f;
+    const float rightMargin = 40.0f;
+    const float bottomMargin = 60.0f;
+
+    // ---- Factory: top left corner, door facing down towards the town ----
+    buildings.emplace_back("Factory", BuildingType::Factory, Rectangle{ leftMargin, 60.0f, 280.0f, 180.0f }, WallSide::Bottom);
+
+    // ---- Restaurant: bottom left corner, door facing Right ----
+    const float restaurantWidth = 240.0f;
+    const float restaurantHeight = 180.0f;
+    const float restaurantTop = GetScreenHeight() - bottomMargin - restaurantHeight;
+    buildings.emplace_back("Restaurant", BuildingType::Restaurant, Rectangle{ leftMargin, restaurantTop, restaurantWidth, restaurantHeight }, WallSide::Right);
+
+    // ---- Houses: two neighbourhoods of four houses on the right side ----
+    const float houseWidth = 90.0f;
+    const float houseHeight = 80.0f;
+    const float spaceBetweenHouses = 30.0f;   // wide enough so the names "House_1", "House_2"... do not touch
+    const int housesPerRow = 4;
+
+    // The whole row is pushed against the right margin, so it starts this far from the left edge.
+    const float rowWidth = housesPerRow * houseWidth + (housesPerRow - 1) * spaceBetweenHouses;
+    const float firstHouseLeft = GetScreenWidth() - rightMargin - rowWidth;
+    const float topRowTop = 140.0f;
+    const float bottomRowTop = GetScreenHeight() - bottomMargin - houseHeight;
+
+    struct HouseRow
+    {
+        float top;
+        WallSide doorSide;
+    };
+    const HouseRow houseRows[] =
+    {
+        { topRowTop,    WallSide::Bottom },   // top neighbourhood, doors facing down
+        { bottomRowTop, WallSide::Top }       // bottom neighbourhood, doors facing up
+    };
+
+    // Numbered from left to right
+    int houseNumber = 1;
+    for (const HouseRow& row : houseRows)
+    {
+        for (int column = 0; column < housesPerRow; ++column)
+        {
+            const float houseLeft = firstHouseLeft + column * (houseWidth + spaceBetweenHouses);
+            const std::string houseName = "House_" + std::to_string(houseNumber);
+
+            buildings.emplace_back(houseName, BuildingType::House, Rectangle{ houseLeft, row.top, houseWidth, houseHeight }, row.doorSide);
+            ++houseNumber;
+        }
+    }
 }
 
 Character& World::SpawnCharacter(const std::string& name, Vector2 position, Color bodyColor)

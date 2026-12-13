@@ -57,6 +57,11 @@ private:
     void SimulateStep(float deltaTime);
 
     /// <summary>
+    /// Builds the town, called once by the constructor
+    /// </summary>
+    void CreateBuildings();
+
+    /// <summary>
     /// Draws the clock in the top right corner: day, time and speed.
     /// </summary>
     void DrawClock() const;

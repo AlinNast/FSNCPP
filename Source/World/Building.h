@@ -1,6 +1,5 @@
-// Building.h : one building of the town (a house or the factory), described by data only.
-//
-// There is one Building class for every kind of building (no inheritance). 
+// Building.h : one building of the town described by data only.
+
 #pragma once
 
 #include <string>     // std::string, for the name and the owner
@@ -12,7 +11,8 @@
 enum class BuildingType
 {
     House,     
-    Factory    
+    Factory,   
+    Restaurant    
 };
 
 /// <summary>

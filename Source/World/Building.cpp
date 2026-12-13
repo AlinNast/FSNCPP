@@ -102,6 +102,7 @@ static Color GetWallColor(BuildingType type)
     {
     case BuildingType::Factory: return DARKGRAY;   // grey concrete
     case BuildingType::House:   return BROWN;      // wooden house
+    case BuildingType::Restaurant: return MAROON;  // red brick
     }
 
     // Never reached, same reason as in GetDoorPosition.
