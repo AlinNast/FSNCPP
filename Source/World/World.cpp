@@ -6,14 +6,13 @@
 
 World::World()
 {
-    // The window already exists, so its size is known
-    const Vector2 windowCenter = { GetScreenWidth() / 2.0f, GetScreenHeight() / 2.0f };
-
     // ---- Buildings ----
     CreateBuildings();
 
     // ---- Characters ----
-    SpawnCharacter("Anna", windowCenter, SKYBLUE);
+    CreateCharacters();
+
+    
 }
 
 void World::CreateBuildings()
@@ -70,6 +69,48 @@ void World::CreateBuildings()
     }
 }
 
+void World::CreateCharacters()
+{
+    
+    SpawnCharacterAtHome("Anna",  SKYBLUE, "House_1", "Factory");
+    SpawnCharacterAtHome("Clara", LIME,    "House_2", "Restaurant");
+    SpawnCharacterAtHome("Alex",   ORANGE,  "House_3", "Factory");
+    SpawnCharacterAtHome("Bob", VIOLET,  "House_4", "Factory");
+}
+
+void World::SpawnCharacterAtHome(const std::string& name, Color bodyColor, const std::string& houseName, const std::string& workplaceName)
+{
+    // Assign the character to its house, by the houses name
+    Building* house = nullptr;
+    for (Building& building : buildings)
+    {
+        if (building.GetName() == houseName)
+        {
+            house = &building;
+            break;   
+        }
+    }
+
+    // A mistake in the house name: the character is still created, in the middle of the window,
+    // and a warning in the console says which name was wrong.
+    if (house == nullptr)
+    {
+        TraceLog(LOG_WARNING, "WORLD: there is no house called %s, so %s has no home", houseName.c_str(), name.c_str());
+        Character& homelessCharacter = SpawnCharacter(name, { GetScreenWidth() / 2.0f, GetScreenHeight() / 2.0f }, bodyColor);
+        homelessCharacter.SetWorkplaceName(workplaceName);
+        return;
+    }
+
+    // The house gets its owner
+    house->SetOwnerName(name);
+
+    // Spawn the character at the entrace
+    Character& character = SpawnCharacter(name, house->GetEntrancePosition(), bodyColor);
+
+	// And it gets its job, by the building's name
+    character.SetWorkplaceName(workplaceName);
+}
+
 Character& World::SpawnCharacter(const std::string& name, Vector2 position, Color bodyColor)
 {
     // std::make_unique creates the Character and wraps it in a unique_ptr,
@@ -87,7 +128,7 @@ void World::Update(float deltaTime)
 
 	// ---- Input ----
 
-    // Speed of time: 0 doubles it, 9 halves it (the clock keeps it between x1 and x8).
+    // Speed of time: 0 doubles it, 9 halves it (the clock keeps it between x1 and x16).
     if (IsKeyPressed(KEY_ZERO))
     {
         clock.SpeedUp();
@@ -97,7 +138,6 @@ void World::Update(float deltaTime)
         clock.SlowDown();
     }
 
-   
 
     // ---- Simulation ----
     // thep the time, if a fare took too long its stepTime is limited to 0.1 seconds
@@ -165,6 +205,67 @@ void World::Draw() const
 const GameClock& World::GetClock() const
 {
     return clock;
+}
+
+const Building* World::FindBuildingByName(const std::string& name) const
+{
+    // find it by name
+    for (const Building& building : buildings)
+    {
+        if (building.GetName() == name)
+        {
+            return &building;   // & gives the address 
+        }
+    }
+
+    // wrong name
+    return nullptr;
+}
+
+const Building* World::FindHomeOf(const Character& character) const
+{
+    for (const Building& building : buildings)
+    {
+		// CHecks if the building is a house, and if it is owned by this character
+        const bool isHouse = building.GetType() == BuildingType::House;
+        const bool isOwnedByThisCharacter = building.HasOwner() && building.GetOwnerName() == character.GetName();
+
+        if (isHouse && isOwnedByThisCharacter)
+        {
+            return &building;
+        }
+    }
+
+    // This character does not own any house.
+    return nullptr;
+}
+
+const Building* World::FindWorkplaceOf(const Character& character) const
+{
+    // No job
+    if (character.GetWorkplaceName().empty())
+    {
+        return nullptr;
+    }
+
+    // The workplace is found by its name, like any other building.
+    return FindBuildingByName(character.GetWorkplaceName());
+}
+
+void World::SendEveryoneToWork(bool shouldRun)
+{
+    for (const std::unique_ptr<Character>& character : characters)
+    {
+        character->GetController().GoToWork(shouldRun);
+    }
+}
+
+void World::SendEveryoneHome(bool shouldRun)
+{
+    for (const std::unique_ptr<Character>& character : characters)
+    {
+        character->GetController().GoHome(shouldRun);
+    }
 }
 
 void World::DrawClock() const

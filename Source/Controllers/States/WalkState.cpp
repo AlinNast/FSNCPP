@@ -1,5 +1,4 @@
 #include "Controllers/States/WalkState.h"
-#include "Controllers/States/IdleState.h"
 #include "Controllers/AIController.h"
 #include "Character/Character.h"
 
@@ -20,7 +19,8 @@ void WalkState::Execute(AIController& controller, float /*deltaTime*/)
     // The walk is over once the body reports that it arrived.
     if (controller.GetCharacter().GetMovementStatus() == MovementStatus::Arrived)
     {
-        controller.GetStateMachine().ChangeState(IdleState::Instance());
+        // Changes the state to the state set to be on arrival
+        controller.GetStateMachine().ChangeState(controller.GetStateOnArrival());
     }
 }
 

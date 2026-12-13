@@ -56,6 +56,21 @@ const World& Character::GetWorld() const
     return world;
 }
 
+const std::string& Character::GetName() const
+{
+    return name;
+}
+
+const std::string& Character::GetWorkplaceName() const
+{
+    return workplaceName;
+}
+
+void Character::SetWorkplaceName(const std::string& newWorkplaceName)
+{
+    workplaceName = newWorkplaceName;
+}
+
 void Character::SetOrientation(float newOrientation)
 {
     kinematic.orientation = WrapAngle(newOrientation);

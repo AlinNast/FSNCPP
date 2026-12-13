@@ -60,7 +60,23 @@ public:
     /// </summary>
     const World& GetWorld() const;
 
-    // ---------------- Movement commands (what the controller's states call) ----------------
+    /// <summary>
+    /// The name shown above the character. The World also uses it to find the character's home (see World::FindHomeOf).
+    /// </summary>
+    const std::string& GetName() const;
+
+    /// <summary>
+    /// The name of the building where this character works, The World uses it to find the workplace (see World::FindWorkplaceOf).
+    /// </summary>
+    const std::string& GetWorkplaceName() const;
+
+    /// <summary>
+    /// Gives the character a job in the building with this name. is basically assigning with strings
+    /// </summary>
+    /// <param name="newWorkplaceName">The name of the building</param>
+    void SetWorkplaceName(const std::string& newWorkplaceName);
+
+    // ---------------- Movement commands  ----------------
 
     /// <summary>
     /// Start walking (walkSpeed) to the destination. The steering (Arrive) speeds up, turns towards it,
@@ -169,6 +185,9 @@ private:
 
     // Shown above the character.
     std::string name;
+
+    // The name of the building where the character works. Empty means no job.
+    std::string workplaceName;
 
     // Position, velocity and orientation (see Steering/Kinematic.h).
     Kinematic kinematic;

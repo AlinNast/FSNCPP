@@ -91,6 +91,21 @@ Vector2 Building::GetEntrancePosition() const
     return entrancePosition;
 }
 
+Vector2 Building::GetRandomPositionInside() const
+{
+    // how far from walls limit
+    const float distanceFromWalls = wallThickness + 10.0f;
+
+    // The smaller rectangle where the point can be: the footprint with that distance removed on every side.
+    const int leftLimit = static_cast<int>(footprint.x + distanceFromWalls);
+    const int rightLimit = static_cast<int>(footprint.x + footprint.width - distanceFromWalls);
+    const int topLimit = static_cast<int>(footprint.y + distanceFromWalls);
+    const int bottomLimit = static_cast<int>(footprint.y + footprint.height - distanceFromWalls);
+
+    // GetRandomValue (raylib) 
+    return { static_cast<float>(GetRandomValue(leftLimit, rightLimit)), static_cast<float>(GetRandomValue(topLimit, bottomLimit)) };
+}
+
 // ---------------- Drawing ----------------
 
 /// <summary>
@@ -130,6 +145,16 @@ void Building::Draw() const
     const int nameLeft = static_cast<int>(footprint.x + footprint.width / 2.0f) - nameWidth / 2;
     const int nameTop = static_cast<int>(footprint.y) - fontSize - gapAboveBuilding;
     DrawText(name.c_str(), nameLeft, nameTop, fontSize, wallColor);
+
+    // The owner's name, written in the middle of the floor. Only for buildings that have an owner.
+    if (HasOwner())
+    {
+        const int ownerFontSize = 16;
+        const int ownerNameWidth = MeasureText(ownerName.c_str(), ownerFontSize);
+        const int ownerNameLeft = static_cast<int>(footprint.x + footprint.width / 2.0f) - ownerNameWidth / 2;
+        const int ownerNameTop = static_cast<int>(footprint.y + footprint.height / 2.0f) - ownerFontSize / 2;
+        DrawText(ownerName.c_str(), ownerNameLeft, ownerNameTop, ownerFontSize, wallColor);
+    }
 }
 
 void Building::DrawWall(WallSide side, Color wallColor) const

@@ -32,7 +32,7 @@ public:
 
     /// <summary>
     /// Moves everything in the world forward by one frame: reads the keys, then runs one simulation step
-    /// per speed level (x1 = 1 step, x8 = 8 steps), so faster time makes everything happen faster.
+    /// per speed level (x1 = 1 step, x16 = 16 steps), so faster time makes everything happen faster.
     /// Called once per frame by the game loop in Main.cpp, before Draw.
     /// </summary>
     /// <param name="deltaTime">Seconds since the previous frame (about 0.016 at 60 frames per second).</param>
@@ -49,6 +49,29 @@ public:
     /// </summary>
     const GameClock& GetClock() const;
 
+    // ---------------- Looking up buildings ----------------
+    
+    /// <summary>
+    /// Finds the building with this exact name
+    /// </summary>
+    /// <param name="name">The name to look for, Case sensitive</param>
+    /// <returns>The building, or nullptr if no building has this name.</returns>
+    const Building* FindBuildingByName(const std::string& name) const;
+
+    /// <summary>
+    /// Finds the house owned by this character.
+    /// </summary>
+    /// <param name="character">The character whose home we want.</param>
+    /// <returns>The house, or nullptr if the character does not own a house (yet).</returns>
+    const Building* FindHomeOf(const Character& character) const;
+
+    /// <summary>
+    /// Finds the building where this character works
+    /// </summary>
+    /// <param name="character">The character whose workplace we want.</param>
+    /// <returns>The building, or nullptr if the character has no job or its workplace does not exist.</returns>
+    const Building* FindWorkplaceOf(const Character& character) const;
+
 private:
     /// <summary>
     /// One simulation step: the clock moves forward, every AI decides, then every character moves.
@@ -60,6 +83,33 @@ private:
     /// Builds the town, called once by the constructor
     /// </summary>
     void CreateBuildings();
+
+    /// <summary>
+    /// Creates the four characters 
+    /// </summary>
+    void CreateCharacters();
+
+    /// <summary>
+    /// Creates a character standing in front of the door of its house, and makes it the owner of that house.
+    /// </summary>
+    /// <param name="name">The character's name</param>
+    /// <param name="bodyColor">Colour of the body circle.</param>
+    /// <param name="houseName">The house it lives in, for example "House_1".</param>
+    /// <param name="workplaceName">The building it works in, for example "Factory".</param>
+    void SpawnCharacterAtHome(const std::string& name, Color bodyColor, const std::string& houseName, const std::string& workplaceName);
+
+
+    /// <summary>
+    /// Sends every character to its workplace.
+    /// </summary>
+    /// <param name="shouldRun">True to run, false to walk.</param>
+    void SendEveryoneToWork(bool shouldRun);
+
+    /// <summary>
+    /// Sends every character to its home.
+    /// </summary>
+    /// <param name="shouldRun">True to run, false to walk.</param>
+    void SendEveryoneHome(bool shouldRun);
 
     /// <summary>
     /// Draws the clock in the top right corner: day, time and speed.

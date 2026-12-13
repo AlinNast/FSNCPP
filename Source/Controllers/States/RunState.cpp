@@ -1,5 +1,4 @@
 #include "Controllers/States/RunState.h"
-#include "Controllers/States/IdleState.h"
 #include "Controllers/AIController.h"
 #include "Character/Character.h"
 
@@ -20,7 +19,8 @@ void RunState::Execute(AIController& controller, float /*deltaTime*/)
     // The run is over once the body reports that it arrived.
     if (controller.GetCharacter().GetMovementStatus() == MovementStatus::Arrived)
     {
-        controller.GetStateMachine().ChangeState(IdleState::Instance());
+        // Into the state chosen with the order (Working, AtHome...), or Idle if none was chosen.
+        controller.GetStateMachine().ChangeState(controller.GetStateOnArrival());
     }
 }
 

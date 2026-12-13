@@ -98,14 +98,20 @@ public:
     static constexpr float doorWidth = 24.0f;
 
     // How far in front of the door the entrance point is, in pixels.
-    static constexpr float entranceDistance = 15.0f;
+    // 35 leaves room for the name drawn above a character standing there, so it does not cover the wall.
+    static constexpr float entranceDistance = 35.0f;
+
+    /// <summary>
+    /// A random point inside the building, kept away from the walls
+    /// </summary>
+    Vector2 GetRandomPositionInside() const;
 
     // ---------------- Drawing ----------------
 
     /// <summary>
     /// Draws the building seen from above: a light floor, three solid walls, the door wall with
-    /// a gap of doorWidth pixels in its middle, and the name of the building above it.
-    /// Must be called between BeginDrawing() and EndDrawing(). The World calls it once per frame from World::Draw.
+    /// a gap of doorWidth pixels in its middle
+    /// The World calls it once per frame from World::Draw.
     /// </summary>
     void Draw() const;
 

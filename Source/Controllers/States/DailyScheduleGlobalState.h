@@ -1,5 +1,5 @@
 // DailyScheduleGlobalState.h : the global state of the AIController. It runs at every update, whatever
-// the current state is, and follows the daily schedule: 08:00 run left, 16:00 walk right, 22:00 idle.
+// the current state is, and follows the daily schedule: 08:00 go to work, 16:00 go home, 22:00 sleep.
 
 #pragma once
 
@@ -21,8 +21,7 @@ public:
     void Enter(AIController& controller) override;
 
     /// <summary>
-    /// Every step: when the clock reaches 08:00, 16:00 or 22:00, switches the current state.
-    /// Between those moments it does nothing, so the keys 1, 2 and 3 can still give other orders.
+    /// Broadcasts the daily schedule to chacater
     /// </summary>
     void Execute(AIController& controller, float deltaTime) override;
 
