@@ -4,17 +4,14 @@
 
 #include "raylib.h"                     // Vector2
 #include "StateMachine/StateMachine.h"  // the generic finite state machine
+#include <memory>                       // std::unique_ptr, the controller owns its decision tree
+#include "DecisionTree.h"               // the generic decision tree
 
 class Character;   // forward declaration: AIController.cpp and the states include the full class
 class Building;    // forward declaration: AIController.cpp includes the full class
 
 /// <summary>
-/// The states and what moves between them:
-///   any state   -- clock reaches 08:00 -->  Walk  (to the workplace, then Working)
-///   any state   -- clock reaches 16:00 -->  Walk  (to the home, then AtHome)
-///   AtHome      -- clock reaches 22:00 -->  Sleeping (until 08:00)
-///   Walk / Run  -- character arrived   -->  the state chosen with the order (Working, AtHome, or Idle)
-/// The clock transitions live in DailyScheduleGlobalState (the global state of the state machine).
+/// The decision tree changes the state of this controller.
 /// </summary>
 class AIController
 {
@@ -119,4 +116,13 @@ private:
 
     // The finite state machine that runs for  this controller.
     StateMachine<AIController> stateMachine;
+
+    /// <summary>
+    /// Builds the decision tree of this controller. Called once, by the constructor.
+    /// </summary>
+    void BuildDecisionTree();
+
+    // The decision tree of this character: decides WHAT to do.
+    // Only the root is kept here
+    std::unique_ptr<DecisionTreeNode<AIController>> decisionTree;
 };

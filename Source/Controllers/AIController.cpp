@@ -12,12 +12,40 @@
 AIController::AIController(Character& controlledCharacter)
     : character(controlledCharacter), stateMachine(*this)   // the state machine needs to know it belongs to this controller
 {
+    // Every controller builds its own decision tree
+    BuildDecisionTree();
+    // Test
+    const Answer<AIController>* firstAnswer = decisionTree->MakeDecision(*this);
+    if (firstAnswer != nullptr)
+    {
+        TraceLog(LOG_INFO, "AI: %s's decision tree answers: %s", character.GetName().c_str(), firstAnswer->GetName().c_str());
+    }
+
     // The daily schedule watches the clock at every update, whatever the current state is.
     stateMachine.SetGlobalState(DailyScheduleGlobalState::Instance());
 
     // Starts Idle
     stateMachine.ChangeState(IdleState::Instance());
 }
+
+
+void AIController::BuildDecisionTree()
+{
+	// ---- The question (lamba function) ----
+    // is true when the time is working hours
+    auto isWorkTime = [](AIController& controller)
+        {
+            const int hour = controller.GetCharacter().GetWorld().GetClock().GetHour();
+            return hour >= 8 && hour < 16;   // from 08:00 until 15:59
+        };
+
+	// ---- The tree (decisionTree becomes the owner of the Decision, Decision becomes the owner of its two Answers) ----
+    decisionTree = std::make_unique<Decision<AIController>>(
+        isWorkTime,
+        std::make_unique<Answer<AIController>>("Work"),    // yes branch
+        std::make_unique<Answer<AIController>>("Rest"));   // no branch
+}
+
 
 void AIController::Update(float deltaTime)
 {
