@@ -23,8 +23,8 @@ public:
     explicit AIController(Character& controlledCharacter);
 
     /// <summary>
-    /// Runs one simulation step of the state machine: the global state (daily schedule), then the current state.
-    /// Called by the World at every step, before the steering (several times per frame when time runs faster).
+    /// Runs one simulation step decision tree decides WHAT to do,
+    /// then the current state of the state machine does it.
     /// </summary>
     void Update(float deltaTime);
 
@@ -57,6 +57,12 @@ public:
     /// </summary>
     /// <param name="shouldRun">True to run, false to walk.</param>
     void GoHome(bool shouldRun);
+
+    /// <summary>
+    /// Sends the character home to sleep: it walks to its house and is Sleeping once there.
+    /// </summary>
+    /// <param name="shouldRun">True to run, false to walk.</param>
+    void GoToSleep(bool shouldRun);
 
     // ---------------- Orders: go to a building ----------------
 
@@ -125,4 +131,16 @@ private:
     // The decision tree of this character: decides WHAT to do.
     // Only the root is kept here
     std::unique_ptr<DecisionTreeNode<AIController>> decisionTree;
+
+    /// <summary>
+    /// Asks the decision tree what to do. If the answer is different from the current one,
+    /// it becomes the current answer and gives its order 
+    /// </summary>
+    void Decide();
+
+    const Answer<AIController>* currentAnswer = nullptr;
+
+    // The hour of the clock when the tree was asked the last time.
+    // -1 is never a real hour, so the very first Update always asks the tree.
+    int hourOfLastDecision = -1;
 };

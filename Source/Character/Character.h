@@ -7,6 +7,7 @@
 #include "raylib.h"             // Vector2 and Color
 #include "Steering/Kinematic.h" // position, velocity and orientation
 #include "Steering/Steering.h"  // SteeringOutput and the steering functions (Arrive, Brake)
+#include "Data/Schedule.h"    // the daily routine of this character
 
 class AIController;   // forward declaration: the full class is only needed in Character.cpp
 class World;          // forward declaration: World.h includes Character.h, so Character.h cannot include World.h
@@ -32,7 +33,8 @@ public:
     /// <param name="name">Shown above the character, and later used in the messages between characters.</param>
     /// <param name="startPosition">Where the centre of the character starts, in pixels.</param>
     /// <param name="bodyColor">Colour of the body circle, so the characters are easy to tell apart.</param>
-    Character(const World& world, const std::string& name, Vector2 startPosition, Color bodyColor);
+    Character(const World& world, const std::string& name, Vector2 startPosition, Color bodyColor,
+        const Schedule& schedule = Schedule());
 
     /// <summary>
     /// Destroys the character and its controller.
@@ -75,6 +77,11 @@ public:
     /// </summary>
     /// <param name="newWorkplaceName">The name of the building</param>
     void SetWorkplaceName(const std::string& newWorkplaceName);
+
+    /// <summary>
+    /// When this character works. The decision tree compares it with the world's clock.
+    /// </summary>
+    const Schedule& GetSchedule() const;
 
     // ---------------- Movement commands  ----------------
 
@@ -214,6 +221,9 @@ private:
     MovementStatus movementStatus = MovementStatus::Idle;
     Vector2 destination = { 0.0f, 0.0f };   // where WalkTo() or RunTo() sends it, only used while Moving
     float maxSpeed = 100.0f;                // the speed it aims for right now: walkSpeed or runSpeed
+
+    // Characters personal shedule
+    Schedule schedule;
 
     // ---- Mind ----
     // The controller that gives this body its orders. The character owns it,

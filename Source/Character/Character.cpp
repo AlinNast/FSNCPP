@@ -33,8 +33,8 @@ static const char* MovementStatusToText(MovementStatus status)
     return "Unknown";   // never reached, but the compiler wants every path to return something
 }
 
-Character::Character(const World& world, const std::string& name, Vector2 startPosition, Color bodyColor)
-    : world(world), name(name), bodyColor(bodyColor)   // copy the parameters into the members with the same names
+Character::Character(const World& world, const std::string& name, Vector2 startPosition, Color bodyColor, const Schedule& schedule)
+    : world(world), name(name), bodyColor(bodyColor), schedule(schedule)   // copy the parameters into the members with the same names
 {
     // The velocity and orientation keep their default values from Kinematic.h: standing still, facing right.
     kinematic.position = startPosition;
@@ -100,6 +100,11 @@ float Character::GetMaxSpeed() const
 float Character::GetMaxAcceleration() const
 {
     return maxAcceleration;
+}
+
+const Schedule& Character::GetSchedule() const
+{
+    return schedule;
 }
 
 // ---------------- Movement commands ----------------

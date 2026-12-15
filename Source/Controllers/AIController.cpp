@@ -8,21 +8,14 @@
 #include "Controllers/States/WalkState.h"
 #include "Controllers/States/RunState.h"
 #include "Controllers/States/DailyScheduleGlobalState.h"
+#include "Controllers/States/SleepingState.h"
 
 AIController::AIController(Character& controlledCharacter)
     : character(controlledCharacter), stateMachine(*this)   // the state machine needs to know it belongs to this controller
 {
     // Every controller builds its own decision tree
     BuildDecisionTree();
-    // Test
-    const Answer<AIController>* firstAnswer = decisionTree->MakeDecision(*this);
-    if (firstAnswer != nullptr)
-    {
-        TraceLog(LOG_INFO, "AI: %s's decision tree answers: %s", character.GetName().c_str(), firstAnswer->GetName().c_str());
-    }
-
-    // The daily schedule watches the clock at every update, whatever the current state is.
-    stateMachine.SetGlobalState(DailyScheduleGlobalState::Instance());
+    
 
     // Starts Idle
     stateMachine.ChangeState(IdleState::Instance());
@@ -32,26 +25,72 @@ AIController::AIController(Character& controlledCharacter)
 void AIController::BuildDecisionTree()
 {
 	// ---- The question (lamba function) ----
+    
     // is true when the time is working hours
     auto isWorkTime = [](AIController& controller)
         {
             const int hour = controller.GetCharacter().GetWorld().GetClock().GetHour();
-            return hour >= 8 && hour < 16;   // from 08:00 until 15:59
+            return controller.GetCharacter().GetSchedule().workStartHour <= hour && hour < controller.GetCharacter().GetSchedule().workEndHour;
         };
+
+    // ---- The orders  ----
+    auto goToWork = [](AIController& controller)
+        {
+            controller.GoToWork(false);    
+        };
+    auto goToSleep = [](AIController& controller)
+        {
+            controller.GoToSleep(false);   
+        };
+
 
 	// ---- The tree (decisionTree becomes the owner of the Decision, Decision becomes the owner of its two Answers) ----
     decisionTree = std::make_unique<Decision<AIController>>(
         isWorkTime,
-        std::make_unique<Answer<AIController>>("Work"),    // yes branch
-        std::make_unique<Answer<AIController>>("Rest"));   // no branch
+        std::make_unique<Answer<AIController>>("Work", goToWork),    // yes branch
+        std::make_unique<Answer<AIController>>("Rest", goToSleep));   // no branch
+
 }
 
 
 void AIController::Update(float deltaTime)
 {
-    // The global state (daily schedule) runs first, then the current state does its job,
+    const int currentHour = character.GetWorld().GetClock().GetHour();
+
+    // What to do 
+    if (currentHour != hourOfLastDecision)
+    {
+        hourOfLastDecision = currentHour;
+        Decide();
+    }
+    // How to do it
     stateMachine.Update(deltaTime);
 }
+
+void AIController::Decide()
+{
+    // Ask the tree: it walks from the root down to the Answer that fits right now.
+    const Answer<AIController>* newAnswer = decisionTree->MakeDecision(*this);
+
+    // Failsafe: no answer (the path ended on an empty branch).
+    if (newAnswer == nullptr)
+    {
+        return;
+    }
+
+    // Same answer as last time: the character is already doing it, so nothing changes.
+    // Comparing the addresses works because the tree is built once: "Work" is always the same Answer object.
+    if (newAnswer == currentAnswer)
+    {
+        return;
+    }
+
+    // A new answer: remember it, print it in the console, and give its order.
+    currentAnswer = newAnswer;
+    TraceLog(LOG_INFO, "AI: %s decided: %s", character.GetName().c_str(), currentAnswer->GetName().c_str());
+    currentAnswer->GiveOrder(*this);
+}
+
 
 
 Character& AIController::GetCharacter()
@@ -105,6 +144,27 @@ void AIController::GoHome(bool shouldRun)
     else
     {
         WalkToBuilding(*home, AtHomeState::Instance());
+    }
+}
+
+void AIController::GoToSleep(bool shouldRun)
+{
+    // Same as GoHome, but the state on arrival is Sleeping instead of AtHome.
+    const Building* home = character.GetWorld().FindHomeOf(character);
+	// a character alwasy has a home, this is for debuging purposes
+    if (home == nullptr)
+    {
+        TraceLog(LOG_WARNING, "AI: %s has no home to sleep in", character.GetName().c_str());
+        return;
+    }
+
+    if (shouldRun)
+    {
+        RunToBuilding(*home, SleepingState::Instance());
+    }
+    else
+    {
+        WalkToBuilding(*home, SleepingState::Instance());
     }
 }
 

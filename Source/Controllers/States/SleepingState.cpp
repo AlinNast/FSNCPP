@@ -8,9 +8,10 @@ SleepingState* SleepingState::Instance()
     return &instance;
 }
 
-void SleepingState::Enter(AIController& /*controller*/)
+void SleepingState::Enter(AIController& controller)
 {
-    // Nothing to do
+    // From the door to a spot inside the house, where it sleeps.
+    controller.WalkInsideDestinationBuilding();
 }
 
 void SleepingState::Execute(AIController& /*controller*/, float /*deltaTime*/)

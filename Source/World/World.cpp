@@ -71,14 +71,19 @@ void World::CreateBuildings()
 
 void World::CreateCharacters()
 {
-    
-    SpawnCharacterAtHome("Anna",  SKYBLUE, "House_1", "Factory");
+    // Handcraft each character here
+	Schedule annaSchedule;
+	annaSchedule.workStartHour = 8;
+	annaSchedule.workEndHour = 16;
+    SpawnCharacterAtHome("Anna",  SKYBLUE, "House_1", "Factory", annaSchedule);
+
+    // still placeholders
     SpawnCharacterAtHome("Clara", LIME,    "House_2", "Restaurant");
     SpawnCharacterAtHome("Alex",   ORANGE,  "House_3", "Factory");
     SpawnCharacterAtHome("Bob", VIOLET,  "House_4", "Factory");
 }
 
-void World::SpawnCharacterAtHome(const std::string& name, Color bodyColor, const std::string& houseName, const std::string& workplaceName)
+void World::SpawnCharacterAtHome(const std::string& name, Color bodyColor, const std::string& houseName, const std::string& workplaceName, const Schedule& schedule)
 {
     // Assign the character to its house, by the houses name
     Building* house = nullptr;
@@ -105,17 +110,17 @@ void World::SpawnCharacterAtHome(const std::string& name, Color bodyColor, const
     house->SetOwnerName(name);
 
     // Spawn the character at the entrace
-    Character& character = SpawnCharacter(name, house->GetEntrancePosition(), bodyColor);
+    Character& character = SpawnCharacter(name, house->GetEntrancePosition(), bodyColor, schedule);
 
 	// And it gets its job, by the building's name
     character.SetWorkplaceName(workplaceName);
 }
 
-Character& World::SpawnCharacter(const std::string& name, Vector2 position, Color bodyColor)
+Character& World::SpawnCharacter(const std::string& name, Vector2 position, Color bodyColor, const Schedule& schedule)
 {
     // std::make_unique creates the Character and wraps it in a unique_ptr,
     // *this is the World itself: every character knows the world it lives in.
-    characters.push_back(std::make_unique<Character>(*this, name, position, bodyColor));
+    characters.push_back(std::make_unique<Character>(*this, name, position, bodyColor, schedule));
 
     // back() is the last element of the list, which is the character we just added.
     // The * turns the unique_ptr into the Character it points to.

@@ -96,8 +96,10 @@ public:
     /// Basically a string
     /// </summary>
     /// <param name="name">What the tree decided</param>
-    explicit Answer(const std::string& name)
+    /// /// <param name="order">What the owner must do for this answer</param>
+    explicit Answer(const std::string& name, std::function<void(OwnerType&)> order = nullptr)
         : name(name)
+        , order(std::move(order))
     {
     }
 
@@ -107,6 +109,19 @@ public:
     const Answer<OwnerType>* MakeDecision(OwnerType& /*owner*/) const override
     {
         return this;
+    }
+
+    /// <summary>
+    /// Gives the order of this answer to the owner
+    /// </summary>
+    /// <param name="owner">the AIController.</param>
+    void GiveOrder(OwnerType& owner) const
+    {
+        // A std::function counts as false when it holds no function.
+        if (order)
+        {
+            order(owner);
+        }
     }
 
     /// <summary>
@@ -120,5 +135,8 @@ public:
 private:
     // Never changes after the answer is created.
     std::string name;
+
+    // What the owner must do for this answer. Empty for an answer that does nothing.
+    std::function<void(OwnerType&)> order;
 };
 

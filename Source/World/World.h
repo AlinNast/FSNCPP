@@ -28,7 +28,7 @@ public:
     /// <param name="position">Where the centre of the character starts, in pixels.</param>
     /// <param name="bodyColor">Colour of the body circle.</param>
     /// <returns>The new character, so the caller can change it right away if needed.</returns>
-    Character& SpawnCharacter(const std::string& name, Vector2 position, Color bodyColor);
+    Character& SpawnCharacter(const std::string& name, Vector2 position, Color bodyColor, const Schedule& schedule = Schedule());
 
     /// <summary>
     /// Moves everything in the world forward by one frame: reads the keys, then runs one simulation step
@@ -96,7 +96,7 @@ private:
     /// <param name="bodyColor">Colour of the body circle.</param>
     /// <param name="houseName">The house it lives in, for example "House_1".</param>
     /// <param name="workplaceName">The building it works in, for example "Factory".</param>
-    void SpawnCharacterAtHome(const std::string& name, Color bodyColor, const std::string& houseName, const std::string& workplaceName);
+    void SpawnCharacterAtHome(const std::string& name, Color bodyColor, const std::string& houseName, const std::string& workplaceName, const Schedule& schedule = Schedule());
 
 
     /// <summary>
