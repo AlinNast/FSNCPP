@@ -56,7 +56,11 @@ add_executable (FSNCPP
     "Source/Controllers/States/DailyScheduleGlobalState.cpp"
     "Source/Core/GameClock.h"
     "Source/Core/GameClock.cpp"
- "Source/Controllers/DecisionTree.h" "Source/Data/Schedule.h")
+    "Source/Controllers/DecisionTree.h" 
+    "Source/Data/Schedule.h" 
+    "Source/Controllers/BehaviourTree.h" 
+    "Source/Controllers/Tasks/Task_MoveTo.h" 
+    "Source/Controllers/Tasks/Task_MoveTo.cpp" "Source/Controllers/Tasks/Task_AssemblyLineWork.h" "Source/Controllers/Tasks/Task_AssemblyLineWork.cpp" "Source/Controllers/Tasks/Task_CollectMoney.h" "Source/Controllers/Tasks/Task_CollectMoney.cpp")
 
 # Lets every file include the others starting from the Source folder,
 # for example #include "World/World.h", wherever the including file is.

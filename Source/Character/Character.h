@@ -34,7 +34,7 @@ public:
     /// <param name="startPosition">Where the centre of the character starts, in pixels.</param>
     /// <param name="bodyColor">Colour of the body circle, so the characters are easy to tell apart.</param>
     Character(const World& world, const std::string& name, Vector2 startPosition, Color bodyColor,
-        const Schedule& schedule = Schedule());
+        const Schedule& schedule = Schedule(), int StartingMoney = 0);
 
     /// <summary>
     /// Destroys the character and its controller.
@@ -82,6 +82,17 @@ public:
     /// When this character works. The decision tree compares it with the world's clock.
     /// </summary>
     const Schedule& GetSchedule() const;
+
+    /// <summary>
+    /// How much money the character has right now.
+    /// </summary>
+    int GetMoney() const;
+
+    /// <summary>
+    /// Gives money to the character, for example its pay after work (see Task_CollectMoney).
+    /// </summary>
+    /// <param name="amount">How much money to add.</param>
+    void AddMoney(int amount);
 
     // ---------------- Movement commands  ----------------
 
@@ -229,4 +240,7 @@ private:
     // The controller that gives this body its orders. The character owns it,
     // so it is deleted together with the character.
     std::unique_ptr<AIController> controller;
+
+    // How much money the character has
+    int money = 0;
 };

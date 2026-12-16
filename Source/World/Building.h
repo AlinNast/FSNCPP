@@ -106,6 +106,19 @@ public:
     /// </summary>
     Vector2 GetRandomPositionInside() const;
 
+    // ---------------- Assembly line (factories only) ----------------
+
+    /// <summary>
+    /// Where the factory's assembly line is: the spot inside where a factory worker stands to work.
+    /// </summary>
+    Vector2 GetAssemblyLineLocation() const;
+
+    /// <summary>
+    /// Places the assembly line. The World calls it once, right after it builds the factory.
+    /// </summary>
+    /// <param name="newAssemblyLineLocation">A point inside the factory, in pixels.</param>
+    void SetAssemblyLineLocation(Vector2 newAssemblyLineLocation);
+
     // ---------------- Drawing ----------------
 
     /// <summary>
@@ -142,4 +155,6 @@ private:
 
     // The name of the character who owns it. Empty means nobody owns it.
     std::string ownerName;
+
+    Vector2 assemblyLineLocation = { 0.0f, 0.0f };
 };

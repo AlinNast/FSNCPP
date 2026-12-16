@@ -106,6 +106,18 @@ Vector2 Building::GetRandomPositionInside() const
     return { static_cast<float>(GetRandomValue(leftLimit, rightLimit)), static_cast<float>(GetRandomValue(topLimit, bottomLimit)) };
 }
 
+// ---------------- Assembly line (factories only) ----------------
+
+Vector2 Building::GetAssemblyLineLocation() const
+{
+    return assemblyLineLocation;
+}
+
+void Building::SetAssemblyLineLocation(Vector2 newAssemblyLineLocation)
+{
+    assemblyLineLocation = newAssemblyLineLocation;
+}
+
 // ---------------- Drawing ----------------
 
 /// <summary>

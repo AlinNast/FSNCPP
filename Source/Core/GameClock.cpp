@@ -53,6 +53,11 @@ int GameClock::GetSpeedMultiplier() const
     return speedMultiplier;
 }
 
+float GameClock::GetTotalMinutes() const
+{
+    return totalMinutes;
+}
+
 bool GameClock::HasJustReachedHour(int hour) const
 {
     // Whole hours since day 1 at 00:00, before and after the last Advance.

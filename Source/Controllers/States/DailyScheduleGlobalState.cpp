@@ -28,12 +28,12 @@ void DailyScheduleGlobalState::Execute(AIController& controller, float /*deltaTi
     if (clock.HasJustReachedHour(goToWorkHour))
     {
         // Whatever the character is doing (usually Sleeping), it walks to work and starts Working there.
-        controller.GoToWork(false);
+        controller.GoToWork();
     }
     else if (clock.HasJustReachedHour(goHomeHour))
     {
         // It walks home and is AtHome once there.
-        controller.GoHome(false);
+        controller.GoHome(true);
     }
     else if (clock.HasJustReachedHour(goToSleepHour))
     {

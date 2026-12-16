@@ -36,7 +36,7 @@ void AIController::BuildDecisionTree()
     // ---- The orders  ----
     auto goToWork = [](AIController& controller)
         {
-            controller.GoToWork(false);    
+            controller.GoToWork();    
         };
     auto goToSleep = [](AIController& controller)
         {
@@ -58,7 +58,7 @@ void AIController::Update(float deltaTime)
     const int currentHour = character.GetWorld().GetClock().GetHour();
 
     // What to do 
-    if (currentHour != hourOfLastDecision)
+    if (currentHour != hourOfLastDecision || !isBusy)
     {
         hourOfLastDecision = currentHour;
         Decide();
@@ -108,24 +108,10 @@ void AIController::SetTargetPosition(Vector2 newTargetPosition)
     targetPosition = newTargetPosition;
 }
 
-void AIController::GoToWork(bool shouldRun)
+void AIController::GoToWork()
 {
-    // The World knows the buildings, the character knows its World.
-    const Building* workplace = character.GetWorld().FindWorkplaceOf(character);
-    if (workplace == nullptr)
-    {
-        TraceLog(LOG_WARNING, "AI: %s has no workplace to go to", character.GetName().c_str());
-        return;
-    }
-
-    if (shouldRun)
-    {
-        RunToBuilding(*workplace, WorkingState::Instance());
-    }
-    else
-    {
-        WalkToBuilding(*workplace, WorkingState::Instance());
-    }
+    // No walking state first anymore: going to the workplace is the first part of the Working state's behavior tree.
+    stateMachine.ChangeState(WorkingState::Instance());
 }
 
 void AIController::GoHome(bool shouldRun)
@@ -228,4 +214,53 @@ const char* AIController::GetCurrentStateName() const
         return "None";
     }
     return currentState->GetName();
+}
+
+void AIController::SetBusy(bool newIsBusy)
+{
+    isBusy = newIsBusy;
+}
+
+bool AIController::IsBusy() const
+{
+    return isBusy;
+}
+
+void AIController::RunBehaviorTree(std::unique_ptr<BehaviorTreeNode<AIController>> newBehaviorTree)
+{
+    // The controller becomes the owner of the new tree. If a tree was still running,
+    // the assignment deletes the old one (unique_ptr does that by itself).
+    behaviorTree = std::move(newBehaviorTree);
+    // While a tree runs, the character is busy: the decision tree waits until the tree is done.
+    SetBusy(true);
+}
+
+void AIController::UpdateBehaviorTree(float deltaTime)
+{
+    // No tree - nothing to do.
+    if (behaviorTree == nullptr)
+    {
+        return;
+    }
+
+    const NodeResult result = behaviorTree->Update(*this, deltaTime);
+
+    // Still busy (for example walking): tick it again at the next update.
+    if (result == NodeResult::InProgress)
+    {
+        return;
+    }
+
+    // Finished: print it and stop the tree
+    TraceLog(LOG_INFO, "AI: %s's behavior tree finished: %s", character.GetName().c_str(),
+        result == NodeResult::Succeeded ? "Succeeded" : "Failed");
+    StopBehaviorTree();
+}
+
+void AIController::StopBehaviorTree()
+{
+    // reset() deletes the tree (the root deletes its children, and so on) and leaves behaviorTree empty.
+    behaviorTree.reset();
+    // No tree anymore (it finished, or the state stopped it): the decision tree can choose again.
+    SetBusy(false);
 }

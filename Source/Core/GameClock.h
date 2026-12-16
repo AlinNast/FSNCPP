@@ -40,6 +40,7 @@ public:
     int GetHour() const;             // 0 to 23
     int GetMinute() const;           // 0 to 59
     int GetSpeedMultiplier() const;  // 1, 2, 4, 8 or 16
+    float GetTotalMinutes() const;
 
     /// <summary>
     /// True only during the one step in which the clock passed hour:00 (8 means 08:00).
@@ -56,10 +57,10 @@ private:
     static constexpr int fastestSpeedMultiplier = 16;   // at x16 a game day lasts 1 minute 30 seconds
 
     // Game minutes since day 1 at 00:00. A double (not a float) so it stays precise after many days.
-    double totalMinutes = 0.0;
+    float totalMinutes = 0.0;
 
     // totalMinutes as it was just before the last Advance, to know which hours started during it.
-    double totalMinutesBeforeLastAdvance = 0.0;
+    float totalMinutesBeforeLastAdvance = 0.0;
 
     // How many simulation steps the World runs per frame: 1, 2, 4, 8 or 16.
     int speedMultiplier = 1;

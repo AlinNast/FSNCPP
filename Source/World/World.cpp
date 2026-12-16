@@ -24,6 +24,8 @@ void World::CreateBuildings()
 
     // ---- Factory: top left corner, door facing down towards the town ----
     buildings.emplace_back("Factory", BuildingType::Factory, Rectangle{ leftMargin, 60.0f, 280.0f, 180.0f }, WallSide::Bottom);
+	Building& factory = buildings.back();   // the building just added is the last one in the list
+	factory.SetAssemblyLineLocation({ factory.GetFootprint().x + factory.GetFootprint().width / 2.0f, factory.GetFootprint().y + factory.GetFootprint().height / 2.0f });
 
     // ---- Restaurant: bottom left corner, door facing Right ----
     const float restaurantWidth = 240.0f;
@@ -75,7 +77,7 @@ void World::CreateCharacters()
 	Schedule annaSchedule;
 	annaSchedule.workStartHour = 8;
 	annaSchedule.workEndHour = 16;
-    SpawnCharacterAtHome("Anna",  SKYBLUE, "House_1", "Factory", annaSchedule);
+    SpawnCharacterAtHome("Anna",  SKYBLUE, "House_1", "Factory", annaSchedule, 500);
 
     // still placeholders
     SpawnCharacterAtHome("Clara", LIME,    "House_2", "Restaurant");
@@ -83,7 +85,7 @@ void World::CreateCharacters()
     SpawnCharacterAtHome("Bob", VIOLET,  "House_4", "Factory");
 }
 
-void World::SpawnCharacterAtHome(const std::string& name, Color bodyColor, const std::string& houseName, const std::string& workplaceName, const Schedule& schedule)
+void World::SpawnCharacterAtHome(const std::string& name, Color bodyColor, const std::string& houseName, const std::string& workplaceName, const Schedule& schedule, int startingMoney)
 {
     // Assign the character to its house, by the houses name
     Building* house = nullptr;
@@ -116,11 +118,11 @@ void World::SpawnCharacterAtHome(const std::string& name, Color bodyColor, const
     character.SetWorkplaceName(workplaceName);
 }
 
-Character& World::SpawnCharacter(const std::string& name, Vector2 position, Color bodyColor, const Schedule& schedule)
+Character& World::SpawnCharacter(const std::string& name, Vector2 position, Color bodyColor, const Schedule& schedule, int startingMoney)
 {
     // std::make_unique creates the Character and wraps it in a unique_ptr,
     // *this is the World itself: every character knows the world it lives in.
-    characters.push_back(std::make_unique<Character>(*this, name, position, bodyColor, schedule));
+    characters.push_back(std::make_unique<Character>(*this, name, position, bodyColor, schedule, startingMoney));
 
     // back() is the last element of the list, which is the character we just added.
     // The * turns the unique_ptr into the Character it points to.
@@ -261,7 +263,7 @@ void World::SendEveryoneToWork(bool shouldRun)
 {
     for (const std::unique_ptr<Character>& character : characters)
     {
-        character->GetController().GoToWork(shouldRun);
+        character->GetController().GoToWork();
     }
 }
 

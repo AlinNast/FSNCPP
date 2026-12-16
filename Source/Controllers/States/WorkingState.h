@@ -15,18 +15,17 @@ public:
     static WorkingState* Instance();
 
     /// <summary>
-    /// The character has just arrived at the door of its workplace: it walks in, to its own spot inside.
+    /// Build the BT of the working state, and starts it
     /// </summary>
     void Enter(AIController& controller) override;
 
     /// <summary>
-    /// Nothing yet: the character stays at its spot until the schedule sends it home at 16:00.
-    /// Later this is where the work happens (earning money, getting tired...).
+    /// Updates the BT once per turn
     /// </summary>
     void Execute(AIController& controller, float deltaTime) override;
 
     /// <summary>
-    /// Nothing to clean up.
+    /// Stops and deletes the behavior tree,
     /// </summary>
     void Exit(AIController& controller) override;
 

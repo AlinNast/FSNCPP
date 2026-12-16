@@ -6,6 +6,7 @@
 #include "StateMachine/StateMachine.h"  // the generic finite state machine
 #include <memory>                       // std::unique_ptr, the controller owns its decision tree
 #include "DecisionTree.h"               // the generic decision tree
+#include "BehaviourTree.h"               // the generic behavior tree
 
 class Character;   // forward declaration: AIController.cpp and the states include the full class
 class Building;    // forward declaration: AIController.cpp includes the full class
@@ -44,13 +45,12 @@ public:
     void SetTargetPosition(Vector2 newTargetPosition);
 
     // ---------------- Orders: the daily routine ----------------
-    // Used by the daily schedule and by the test keys W and H.
 
     /// <summary>
-    /// Sends the character to its workplace. 
+    /// switch to working state 
     /// </summary>
     /// <param name="shouldRun">True to run, false to walk.</param>
-    void GoToWork(bool shouldRun);
+    void GoToWork();
 
     /// <summary>
     /// Sends the character to its home.
@@ -106,6 +106,36 @@ public:
     /// </summary>
     const char* GetCurrentStateName() const;
 
+    /// <summary>
+    /// A state calls SetBusy(true) when it must not be interrupted, and SetBusy(false) when it is done.
+    /// While the character is busy, the decision tree is not asked.
+    /// </summary>
+    void SetBusy(bool newIsBusy);
+
+    /// <summary>
+    /// True while a state said the character must not be interrupted.
+    /// </summary>
+    bool IsBusy() const;
+
+    // ---------------- Behavior tree (called by the state) ----------------
+
+    /// <summary>
+    /// Starts a behavior tree. The controller becomes its owner. A tree that was still running is deleted.
+    /// </summary>
+    /// <param name="newBehaviorTree">The root node of the tree to run.</param>
+    void RunBehaviorTree(std::unique_ptr<BehaviorTreeNode<AIController>> newBehaviorTree);
+
+    /// <summary>
+    /// Runs the tree for one update. Once the root answers Succeeded or Failed, the tree is stopped,
+    /// so it does not start again from the beginning.
+    /// </summary>
+    void UpdateBehaviorTree(float deltaTime);
+
+    /// <summary>
+    /// Stops and deletes the running tree, if there is one. Called by a state in its Exit.
+    /// </summary>
+    void StopBehaviorTree();
+
 private:
     // The body this mind controls. 
     Character& character;
@@ -143,4 +173,12 @@ private:
     // The hour of the clock when the tree was asked the last time.
     // -1 is never a real hour, so the very first Update always asks the tree.
     int hourOfLastDecision = -1;
+
+    // True while a state must not be interrupted: the decision tree is not asked.
+    bool isBusy = false;
+
+    // The behavior tree of the current state 
+    // nullptr when the state has no tree, or when the tree finished.
+    std::unique_ptr<BehaviorTreeNode<AIController>> behaviorTree;
+
 };
