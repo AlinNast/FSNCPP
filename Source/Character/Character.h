@@ -83,6 +83,7 @@ public:
     /// </summary>
     const Schedule& GetSchedule() const;
 
+    // ---------------- Needs: hunger and rest ----------------
     /// <summary>
     /// How much money the character has right now.
     /// </summary>
@@ -93,6 +94,34 @@ public:
     /// </summary>
     /// <param name="amount">How much money to add.</param>
     void AddMoney(int amount);
+
+
+    /// <summary>
+    /// How full the character is: 100 just ate, 0 is starving.
+    /// </summary>
+    int GetHunger() const;
+
+    /// <summary>
+    /// How rested the character is: 100 fully rested, 0 is exhausted.
+    /// </summary>
+    int GetRest() const;
+
+    /// <summary>
+    /// Changes the hunger by this amount, and keeps it between 0 and 100.
+    /// </summary>
+    /// <param name="amount">How much to add, or to take away when negative.</param>
+    void ChangeHunger(int amount);
+
+    /// <summary>
+    /// Changes the rest by this amount, and keeps it between 0 and 100.
+    /// </summary>
+    /// <param name="amount">How much to add, or to take away when negative.</param>
+    void ChangeRest(int amount);
+
+    /// <summary>
+    /// Called by the World once per game hour to decrese hunger and rest, tasks use something else
+    /// </summary>
+    void OnHourPassed();
 
     // ---------------- Movement commands  ----------------
 
@@ -241,6 +270,13 @@ private:
     // so it is deleted together with the character.
     std::unique_ptr<AIController> controller;
 
-    // How much money the character has
-    int money = 0;
+    // ---- Needs: 0 is the worst, 100 the best ----
+    static constexpr int minimumNeedValue = 0;
+    static constexpr int maximumNeedValue = 100;
+
+    int money = 0;                      // How much money the character has
+    int hunger = maximumNeedValue;   // starts full
+    int rest = maximumNeedValue;     // starts fully rested
+    int hungerDecreasePerHour = 2;   // how much hunger goes down every game hour, whatever the character does
+    int restDecreasePerHour = 2;     // how much rest goes down every game hour, whatever the character does
 };

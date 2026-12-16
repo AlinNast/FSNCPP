@@ -33,6 +33,14 @@ static const char* MovementStatusToText(MovementStatus status)
     return "Unknown";   // never reached, but the compiler wants every path to return something
 }
 
+// Draws a text centred left to right on centerX, with its top at top.
+// "static" means this helper is only visible inside this file.
+static void DrawTextCentered(const char* text, float centerX, int top, int fontSize, Color color)
+{
+    const int textWidth = MeasureText(text, fontSize);   // width of the text in pixels
+    DrawText(text, static_cast<int>(centerX) - textWidth / 2, top, fontSize, color);
+}
+
 Character::Character(const World& world, const std::string& name, Vector2 startPosition, Color bodyColor, const Schedule& schedule, int startingMoney)
     : world(world), name(name), bodyColor(bodyColor), schedule(schedule), money(startingMoney)   // copy the parameters into the members with the same names
 {
@@ -107,15 +115,45 @@ const Schedule& Character::GetSchedule() const
     return schedule;
 }
 
+// ---------------- Needs ----------------
 
 int Character::GetMoney() const
 {
     return money;
 }
 
+
 void Character::AddMoney(int amount)
 {
     money += amount;
+}
+
+int Character::GetHunger() const
+{
+    return hunger;
+}
+
+int Character::GetRest() const
+{
+    return rest;
+}
+
+void Character::ChangeHunger(int amount)
+{
+    // std::clamp keeps the result between the minimum and the maximum: never below 0, never above 100.
+    hunger = std::clamp(hunger + amount, minimumNeedValue, maximumNeedValue);
+}
+
+void Character::ChangeRest(int amount)
+{
+    rest = std::clamp(rest + amount, minimumNeedValue, maximumNeedValue);
+}
+
+void Character::OnHourPassed()
+{
+    // The steady decrease of every hour, whatever the character is doing.
+    ChangeHunger(-hungerDecreasePerHour);
+    ChangeRest(-restDecreasePerHour);
 }
 
 // ---------------- Movement commands ----------------
@@ -297,11 +335,16 @@ void Character::Draw() const
     DrawText(name.c_str(), textLeft, textTop, fontSize, outlineColor);
 
     // ---- Below the body: the state of the mind (controller), then the status of the body (movement) ----
-    // For example "Walk (Moving)". Low enough that the nose never covers it.
     const char* statusText = TextFormat("%s (%s)", controller->GetCurrentStateName(), MovementStatusToText(movementStatus));
     const int statusFontSize = 12;
     const int statusWidth = MeasureText(statusText, statusFontSize);
     const int statusLeft = static_cast<int>(position.x) - statusWidth / 2;
     const int statusTop = static_cast<int>(position.y + radius + noseLength) + 2;
     DrawText(statusText, statusLeft, statusTop, statusFontSize, GRAY);
+
+    // ---- Below the status: the needs and the money, one line each ----
+    const int lineHeight = statusFontSize + 2;   // from the top of one line to the top of the next, in pixels
+    DrawTextCentered(TextFormat("Hunger: %d", hunger), position.x, statusTop + lineHeight, statusFontSize, GRAY);
+    DrawTextCentered(TextFormat("Rest: %d", rest), position.x, statusTop + 2 * lineHeight, statusFontSize, GRAY);
+    DrawTextCentered(TextFormat("Money: %d", money), position.x, statusTop + 3 * lineHeight, statusFontSize, GRAY);
 }

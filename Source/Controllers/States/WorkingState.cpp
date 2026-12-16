@@ -27,7 +27,7 @@ static std::unique_ptr<BehaviorTreeNode<AIController>> CreateFactoryWorkerTree(c
     root->AddChild(std::make_unique<Task_MoveTo>(factory.GetAssemblyLineLocation()));
 
     // 3. Work there.
-    root->AddChild(std::make_unique<Task_AssemblyLineWork>(8*60));
+    root->AddChild(std::make_unique<Task_AssemblyLineWork>(8*60,2,3));
 
     // 4. Get paid.
     root->AddChild(std::make_unique<Task_CollectMoney>(100));

@@ -15,7 +15,7 @@ public:
     /// Creates the task
     /// </summary>
     /// <param name="workMinutes">How long the work lasts, in game minutes (6 * 60 is six hours).</param>
-    explicit Task_AssemblyLineWork(float workMinutes);
+    explicit Task_AssemblyLineWork(float workMinutes, int hungerCostPerHour, int restCostPerHour);
 
 protected:
     /// <summary>
@@ -34,5 +34,8 @@ private:
 
     // The clock's total minutes when the work started (see GameClock::GetTotalMinutes).
     float workStartTotalMinutes = 0.0;
+
+    int hungerCostPerHour;
+    int restCostPerHour;
 };
 

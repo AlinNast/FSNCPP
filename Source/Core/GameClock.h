@@ -49,12 +49,14 @@ public:
     /// <param name="hour">The hour of the day to check, 0 to 23.</param>
     bool HasJustReachedHour(int hour) const;
 
+    bool HasJustStartedNewHour() const;
+
 private:
     static constexpr double gameMinutesPerRealSecond = 1.0;   // at speed x1
     static constexpr double minutesPerHour = 60.0;
     static constexpr double minutesPerDay = 24.0 * 60.0;
     static constexpr int slowestSpeedMultiplier = 1;
-    static constexpr int fastestSpeedMultiplier = 16;   // at x16 a game day lasts 1 minute 30 seconds
+    static constexpr int fastestSpeedMultiplier = 32;   // at x16 a game day lasts 1 minute 30 seconds
 
     // Game minutes since day 1 at 00:00. A double (not a float) so it stays precise after many days.
     float totalMinutes = 0.0;

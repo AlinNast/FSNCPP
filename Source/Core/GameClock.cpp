@@ -76,3 +76,14 @@ bool GameClock::HasJustReachedHour(int hour) const
     }
     return false;
 }
+
+bool GameClock::HasJustStartedNewHour() const
+{
+    // Whole hours 
+    const long long hoursBefore = static_cast<long long>(totalMinutesBeforeLastAdvance / minutesPerHour);
+    const long long hoursNow = static_cast<long long>(totalMinutes / minutesPerHour);
+
+    // Different numbers: an hour started during the last Advance.
+    return hoursNow != hoursBefore;
+}
+

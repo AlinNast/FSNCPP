@@ -3,8 +3,8 @@
 #include "Character/Character.h"
 #include "World/World.h"   // the world's clock
 
-Task_AssemblyLineWork::Task_AssemblyLineWork(float workMinutes)
-    : workMinutes(workMinutes)
+Task_AssemblyLineWork::Task_AssemblyLineWork(float workMinutes, int hungerCostPerHour, int restCostPerHour)
+    : workMinutes(workMinutes), hungerCostPerHour(hungerCostPerHour), restCostPerHour(restCostPerHour)
 {
 }
 
@@ -21,6 +21,16 @@ NodeResult Task_AssemblyLineWork::StartTask(AIController& controller)
 
 NodeResult Task_AssemblyLineWork::UpdateTask(AIController& controller, float /*deltaTime*/)
 {
+    Character& character = controller.GetCharacter();
+
+    const GameClock& clock = character.GetWorld().GetClock();
+
+    if (clock.HasJustStartedNewHour())
+    {
+        character.ChangeHunger(-hungerCostPerHour);
+        character.ChangeRest(-restCostPerHour);
+    }
+
     // How many game minutes passed since the work started.
     const float workedMinutes = controller.GetCharacter().GetWorld().GetClock().GetTotalMinutes() - workStartTotalMinutes;
 

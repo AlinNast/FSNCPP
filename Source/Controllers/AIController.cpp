@@ -55,12 +55,10 @@ void AIController::BuildDecisionTree()
 
 void AIController::Update(float deltaTime)
 {
-    const int currentHour = character.GetWorld().GetClock().GetHour();
 
     // What to do 
-    if (currentHour != hourOfLastDecision || !isBusy)
+    if (!isBusy)
     {
-        hourOfLastDecision = currentHour;
         Decide();
     }
     // How to do it

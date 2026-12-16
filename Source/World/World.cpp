@@ -103,7 +103,7 @@ void World::SpawnCharacterAtHome(const std::string& name, Color bodyColor, const
     if (house == nullptr)
     {
         TraceLog(LOG_WARNING, "WORLD: there is no house called %s, so %s has no home", houseName.c_str(), name.c_str());
-        Character& homelessCharacter = SpawnCharacter(name, { GetScreenWidth() / 2.0f, GetScreenHeight() / 2.0f }, bodyColor);
+        Character& homelessCharacter = SpawnCharacter(name, { GetScreenWidth() / 2.0f, GetScreenHeight() / 2.0f }, bodyColor, schedule, startingMoney);
         homelessCharacter.SetWorkplaceName(workplaceName);
         return;
     }
@@ -112,7 +112,7 @@ void World::SpawnCharacterAtHome(const std::string& name, Color bodyColor, const
     house->SetOwnerName(name);
 
     // Spawn the character at the entrace
-    Character& character = SpawnCharacter(name, house->GetEntrancePosition(), bodyColor, schedule);
+    Character& character = SpawnCharacter(name, house->GetEntrancePosition(), bodyColor, schedule, startingMoney);
 
 	// And it gets its job, by the building's name
     character.SetWorkplaceName(workplaceName);
@@ -184,6 +184,16 @@ void World::SimulateStep(float deltaTime)
     for (std::size_t index = 0; index < characters.size(); ++index)
     {
         characters[index]->ApplySteering(steeringOutputs[index], deltaTime);
+    }
+
+    // ---- Needs ----
+    // Once per game hour decrease hunger and rest
+    if (clock.HasJustStartedNewHour())
+    {
+        for (const std::unique_ptr<Character>& character : characters)
+        {
+            character->OnHourPassed();
+        }
     }
 }
 
