@@ -108,14 +108,22 @@ Vector2 Building::GetRandomPositionInside() const
 
 // ---------------- Assembly line (factories only) ----------------
 
-Vector2 Building::GetAssemblyLineLocation() const
+void Building::AddAssemblyLine(Rectangle machine, Vector2 workLocation)
 {
-    return assemblyLineLocation;
+    assemblyLines.push_back({ machine, workLocation });
 }
 
-void Building::SetAssemblyLineLocation(Vector2 newAssemblyLineLocation)
+Vector2 Building::GetRandomAssemblyLineLocation() const
 {
-    assemblyLineLocation = newAssemblyLineLocation;
+    // Failsafe: a factory without assembly lines still gives a valid place to stand.
+    if (assemblyLines.empty())
+    {
+        return GetRandomPositionInside();
+    }
+
+    const int lastIndex = static_cast<int>(assemblyLines.size()) - 1;
+    const int pickedIndex = GetRandomValue(0, lastIndex);
+    return assemblyLines[pickedIndex].workLocation;
 }
 
 // ---------------- Drawing ----------------
@@ -130,6 +138,7 @@ static Color GetWallColor(BuildingType type)
     case BuildingType::Factory: return DARKGRAY;   // grey concrete
     case BuildingType::House:   return BROWN;      // wooden house
     case BuildingType::Restaurant: return MAROON;  // red brick
+	case BuildingType::Bakery: return ORANGE;      // orange brick
     }
 
     // Never reached, same reason as in GetDoorPosition.
@@ -143,6 +152,13 @@ void Building::Draw() const
     // The floor - colourde with a fade of the walls
     const float floorTransparency = 0.15f;   // 0 is invisible, 1 is the full wall colour
     DrawRectangleRec(footprint, Fade(wallColor, floorTransparency));
+
+    // The assembly lines, on top of the floor. The list is empty for every building that is not a factory.
+    for (const AssemblyLine& assemblyLine : assemblyLines)
+    {
+        DrawRectangleRec(assemblyLine.machine, LIGHTGRAY);
+        DrawRectangleLinesEx(assemblyLine.machine, 2.0f, GRAY);   // a 2 pixel outline, so it stands out from the floor
+    }
 
     // The four walls. DrawWall leaves the gap for the door in the door wall.
     DrawWall(WallSide::Top, wallColor);

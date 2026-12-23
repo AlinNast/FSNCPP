@@ -25,7 +25,27 @@ void World::CreateBuildings()
     // ---- Factory: top left corner, door facing down towards the town ----
     buildings.emplace_back("Factory", BuildingType::Factory, Rectangle{ leftMargin, 60.0f, 280.0f, 180.0f }, WallSide::Bottom);
 	Building& factory = buildings.back();   // the building just added is the last one in the list
-	factory.SetAssemblyLineLocation({ factory.GetFootprint().x + factory.GetFootprint().width / 2.0f, factory.GetFootprint().y + factory.GetFootprint().height / 2.0f });
+    // Its four assembly lines: two rows, with one machine on each side of an aisle that starts at the door.
+    const float aisleCentre = factory.GetDoorPosition().x;
+    const float machineWidth = 85.0f;
+    const float machineHeight = 30.0f;
+    const float machineDistanceFromAisle = 35.0f;   // from the centre of the aisle to the machine
+    const float workerDistanceFromAisle = 15.0f;    // from the centre of the aisle to the worker
+    const float firstRowTop = factory.GetFootprint().y + 35.0f;
+    const float spaceBetweenRows = 70.0f;           // from the top of one row to the top of the next
+
+    for (int row = 0; row < 2; ++row)
+    {
+        const float machineTop = firstRowTop + row * spaceBetweenRows;
+        const float workerHeight = machineTop + machineHeight / 2.0f;   // level with the middle of the machine
+
+        // The machine on the left of the aisle, then the one on the right.
+        factory.AddAssemblyLine({ aisleCentre - machineDistanceFromAisle - machineWidth, machineTop, machineWidth, machineHeight }, { aisleCentre - workerDistanceFromAisle, workerHeight });
+        factory.AddAssemblyLine({ aisleCentre + machineDistanceFromAisle, machineTop, machineWidth, machineHeight }, { aisleCentre + workerDistanceFromAisle, workerHeight });
+    }
+
+    // Remembered for the bakery. Do not use "factory" after the next emplace_back... the list can move in memory.
+    const float factoryRightEdge = factory.GetFootprint().x + factory.GetFootprint().width;
 
     // ---- Restaurant: bottom left corner, door facing Right ----
     const float restaurantWidth = 240.0f;
@@ -69,6 +89,13 @@ void World::CreateBuildings()
             ++houseNumber;
         }
     }
+
+    // ---- Bakery: a small building halfway between the factory and the first house, door facing down ----
+    const float bakeryWidth = 100.0f;
+    const float bakeryHeight = 70.0f;
+    const float bakeryTop = 90.0f;   // high enough that the way from the houses to the factory passes under it
+    const float bakeryLeft = (factoryRightEdge + firstHouseLeft) / 2.0f - bakeryWidth / 2.0f; // btween factory and first building
+    buildings.emplace_back("Bakery", BuildingType::Bakery, Rectangle{ bakeryLeft, bakeryTop, bakeryWidth, bakeryHeight }, WallSide::Bottom);
 }
 
 void World::CreateCharacters()

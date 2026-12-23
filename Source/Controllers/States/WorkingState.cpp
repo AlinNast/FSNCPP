@@ -23,8 +23,8 @@ static std::unique_ptr<BehaviorTreeNode<AIController>> CreateFactoryWorkerTree(c
     // 1. Walk to the factory door.
     root->AddChild(std::make_unique<Task_MoveTo>(factory.GetEntrancePosition()));
 
-    // 2. When that succeeded, walk inside to a work spot (chosen now, when the tree is built).
-    root->AddChild(std::make_unique<Task_MoveTo>(factory.GetAssemblyLineLocation()));
+    // 2. Walk in, to one of the assembly lines. It is picked here, when the tree is built, so every shift picks again.
+    root->AddChild(std::make_unique<Task_MoveTo>(factory.GetRandomAssemblyLineLocation()));
 
     // 3. Work there.
     root->AddChild(std::make_unique<Task_AssemblyLineWork>(8*60,2,3));

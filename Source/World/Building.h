@@ -4,6 +4,7 @@
 
 #include <string>     // std::string, for the name and the owner
 #include "raylib.h"   // Rectangle and Vector2
+#include <vector>     // 
 
 /// <summary>
 ///How the AI identifies what the buiding is for
@@ -12,7 +13,8 @@ enum class BuildingType
 {
     House,     
     Factory,   
-    Restaurant    
+    Restaurant,
+    Bakery
 };
 
 /// <summary>
@@ -25,6 +27,12 @@ enum class WallSide
     Bottom,    // the wall at the bottom of the screen (biggest y)
     Left,      // the wall on the left of the screen (smallest x)
     Right      // the wall on the right of the screen (biggest x)
+};
+
+struct AssemblyLine
+{
+    Rectangle machine;      // the grey rectangle drawn on the floor, in pixels
+    Vector2 workLocation;   // where the worker stands, next to the machine and not on top of it
 };
 
 class Building
@@ -90,7 +98,7 @@ public:
     Vector2 GetDoorPosition() const;
 
     /// <summary>
-	/// This is actually the point where a character should go to enter the building. It is in front of the door, not on the wall.
+    /// This is actually the point where a character should go to enter the building. It is in front of the door, not on the wall.
     /// </summary>
     Vector2 GetEntrancePosition() const;
 
@@ -109,15 +117,16 @@ public:
     // ---------------- Assembly line (factories only) ----------------
 
     /// <summary>
-    /// Where the factory's assembly line is: the spot inside where a factory worker stands to work.
+    /// Picks one of the assembly lines at random, and gives the place where its worker stands.
     /// </summary>
-    Vector2 GetAssemblyLineLocation() const;
+    Vector2 GetRandomAssemblyLineLocation() const;
 
     /// <summary>
-    /// Places the assembly line. The World calls it once, right after it builds the factory.
+    /// Adds one assembly line. The World calls it for each line, right after it builds the factory.
     /// </summary>
-    /// <param name="newAssemblyLineLocation">A point inside the factory, in pixels.</param>
-    void SetAssemblyLineLocation(Vector2 newAssemblyLineLocation);
+    /// <param name="machine">The rectangle to draw, in pixels.</param>
+    /// <param name="workLocation">Where the worker of this line stands, in pixels.</param>
+    void AddAssemblyLine(Rectangle machine, Vector2 workLocation);
 
     // ---------------- Drawing ----------------
 
@@ -156,5 +165,6 @@ private:
     // The name of the character who owns it. Empty means nobody owns it.
     std::string ownerName;
 
-    Vector2 assemblyLineLocation = { 0.0f, 0.0f };
+    // The assembly lines. Only factories have some, for every other building the list stays empty.
+    std::vector<AssemblyLine> assemblyLines;
 };
