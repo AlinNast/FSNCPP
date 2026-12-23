@@ -41,7 +41,7 @@ static void DrawTextCentered(const char* text, float centerX, int top, int fontS
     DrawText(text, static_cast<int>(centerX) - textWidth / 2, top, fontSize, color);
 }
 
-Character::Character(const World& world, const std::string& name, Vector2 startPosition, Color bodyColor, const Schedule& schedule, int startingMoney)
+Character::Character(World& world, const std::string& name, Vector2 startPosition, Color bodyColor, const Schedule& schedule, int startingMoney)
     : world(world), name(name), bodyColor(bodyColor), schedule(schedule), money(startingMoney)   // copy the parameters into the members with the same names
 {
     // The velocity and orientation keep their default values from Kinematic.h: standing still, facing right.
@@ -59,7 +59,7 @@ AIController& Character::GetController()
     return *controller;
 }
 
-const World& Character::GetWorld() const
+World& Character::GetWorld() const
 {
     return world;
 }

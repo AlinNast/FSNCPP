@@ -126,6 +126,34 @@ Vector2 Building::GetRandomAssemblyLineLocation() const
     return assemblyLines[pickedIndex].workLocation;
 }
 
+// ---------------- Bakery (bakeries only) ----------------
+
+void Building::SetBakeryLocations(Vector2 newOvenLocation, Vector2 newFrontDeskLocation)
+{
+    ovenLocation = newOvenLocation;
+    frontDeskLocation = newFrontDeskLocation;
+}
+
+Vector2 Building::GetOvenLocation() const
+{
+    return ovenLocation;
+}
+
+Vector2 Building::GetFrontDeskLocation() const
+{
+    return frontDeskLocation;
+}
+
+void Building::SetOpen(bool newIsOpen)
+{
+    isOpen = newIsOpen;
+}
+
+bool Building::IsOpen() const
+{
+    return isOpen;
+}
+
 // ---------------- Drawing ----------------
 
 /// <summary>
@@ -182,6 +210,12 @@ void Building::Draw() const
         const int ownerNameLeft = static_cast<int>(footprint.x + footprint.width / 2.0f) - ownerNameWidth / 2;
         const int ownerNameTop = static_cast<int>(footprint.y + footprint.height / 2.0f) - ownerFontSize / 2;
         DrawText(ownerName.c_str(), ownerNameLeft, ownerNameTop, ownerFontSize, wallColor);
+    }
+
+    // The sign of the bakery, on its right side.
+    if (type == BuildingType::Bakery)
+    {
+        DrawText(isOpen ? "Open" : "Closed", static_cast<int>(footprint.x + footprint.width) + 8, static_cast<int>(footprint.y), 16, wallColor);
     }
 }
 

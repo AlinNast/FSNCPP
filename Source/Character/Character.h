@@ -33,7 +33,7 @@ public:
     /// <param name="name">Shown above the character, and later used in the messages between characters.</param>
     /// <param name="startPosition">Where the centre of the character starts, in pixels.</param>
     /// <param name="bodyColor">Colour of the body circle, so the characters are easy to tell apart.</param>
-    Character(const World& world, const std::string& name, Vector2 startPosition, Color bodyColor,
+    Character(World& world, const std::string& name, Vector2 startPosition, Color bodyColor,
         const Schedule& schedule = Schedule(), int StartingMoney = 0);
 
     /// <summary>
@@ -60,7 +60,7 @@ public:
     /// <summary>
     /// The world this character lives in. Read only: for example the AI reads the time with GetWorld().GetClock().
     /// </summary>
-    const World& GetWorld() const;
+    World& GetWorld() const;
 
     /// <summary>
     /// The name shown above the character. The World also uses it to find the character's home (see World::FindHomeOf).
@@ -228,7 +228,7 @@ private:
     void CheckIfArrived();
 
     // The world this character lives in. A reference, because a character always lives in exactly one world.
-    const World& world;
+    World& world;
 
     // Shown above the character.
     std::string name;

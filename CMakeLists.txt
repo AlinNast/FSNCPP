@@ -60,7 +60,7 @@ add_executable (FSNCPP
     "Source/Data/Schedule.h" 
     "Source/Controllers/BehaviourTree.h" 
     "Source/Controllers/Tasks/Task_MoveTo.h" 
-    "Source/Controllers/Tasks/Task_MoveTo.cpp" "Source/Controllers/Tasks/Task_AssemblyLineWork.h" "Source/Controllers/Tasks/Task_AssemblyLineWork.cpp" "Source/Controllers/Tasks/Task_CollectMoney.h" "Source/Controllers/Tasks/Task_CollectMoney.cpp")
+    "Source/Controllers/Tasks/Task_MoveTo.cpp" "Source/Controllers/Tasks/Task_AssemblyLineWork.h" "Source/Controllers/Tasks/Task_AssemblyLineWork.cpp" "Source/Controllers/Tasks/Task_CollectMoney.h" "Source/Controllers/Tasks/Task_CollectMoney.cpp" "Source/Controllers/Tasks/Task_SetBakeryOpen.h" "Source/Controllers/Tasks/Tast_SetBakeryOpen.cpp" "Source/Controllers/Tasks/Task_BakeBread.h" "Source/Controllers/Tasks/Task_BakeBread.cpp" "Source/Controllers/Tasks/Task_EatBread.h" "Source/Controllers/Tasks/Task_EatBread.cpp")
 
 # Lets every file include the others starting from the Source folder,
 # for example #include "World/World.h", wherever the including file is.

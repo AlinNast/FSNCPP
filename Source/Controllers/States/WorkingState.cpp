@@ -5,6 +5,9 @@
 #include "World/World.h"                     // to find the workplace (World.h also brings Building.h)
 #include "Controllers/Tasks/Task_AssemblyLineWork.h"   // works at the assembly line for a while
 #include "Controllers/Tasks/Task_CollectMoney.h"       // gets paid
+#include "Controllers/Tasks/Task_SetBakeryOpen.h"      // opens or closes the bakery
+#include "Controllers/Tasks/Task_BakeBread.h"          // bakes until a customer calls
+#include "Controllers/Tasks/Task_EatBread.h"           // fills the hunger
 
 
 
@@ -38,6 +41,49 @@ static std::unique_ptr<BehaviorTreeNode<AIController>> CreateFactoryWorkerTree(c
     return root;
 }
 
+
+/// <summary>
+/// The behavior tree of the baker: open the bakery, bake and sell until the shift is over, eat, close the bakery.
+/// </summary>
+static std::unique_ptr<BehaviorTreeNode<AIController>> CreateBakerTree(Building& bakery)
+{
+    // ---- One round: bake until a customer calls, then sell at the front desk ----
+    auto bakeAndSell = std::make_unique<Sequence<AIController>>();
+    bakeAndSell->AddChild(std::make_unique<Task_MoveTo>(bakery.GetOvenLocation()));
+    bakeAndSell->AddChild(std::make_unique<Task_BakeBread>());
+    bakeAndSell->AddChild(std::make_unique<Task_MoveTo>(bakery.GetFrontDeskLocation()));
+    bakeAndSell->AddChild(std::make_unique<Task_CollectMoney>(10));   // the price of one bread
+
+    // ---- The question that ends the rounds ----
+    auto isShiftOver = [](AIController& controller)
+        {
+            const Character& character = controller.GetCharacter();
+            return character.GetWorld().GetClock().GetHour() >= character.GetSchedule().workEndHour;
+        };
+
+    // ---- The whole shift ----
+    auto root = std::make_unique<Sequence<AIController>>();
+
+    // 1. Enter and open the bakery.
+    root->AddChild(std::make_unique<Task_MoveTo>(bakery.GetEntrancePosition()));
+    root->AddChild(std::make_unique<Task_MoveTo>(bakery.GetFrontDeskLocation()));
+    root->AddChild(std::make_unique<Task_SetBakeryOpen>(bakery, true));
+
+    // 2. Bake and sell, again and again, until the shift is over.
+    root->AddChild(std::make_unique<LoopUntil<AIController>>(isShiftOver, std::move(bakeAndSell)));
+
+    // 3. Back to the front desk, and eat a bread there. Not at 17:00 sharp, because the hourly hunger decrease comes in that same moment.
+    root->AddChild(std::make_unique<Task_MoveTo>(bakery.GetFrontDeskLocation()));
+    root->AddChild(std::make_unique<Task_EatBread>());
+
+    // 4. Leave and close the bakery.
+    root->AddChild(std::make_unique<Task_MoveTo>(bakery.GetEntrancePosition()));
+    root->AddChild(std::make_unique<Task_SetBakeryOpen>(bakery, false));
+
+    return root;
+}
+
+
 WorkingState* WorkingState::Instance()
 {
     // The singleton
@@ -50,7 +96,7 @@ void WorkingState::Enter(AIController& controller)
     Character& character = controller.GetCharacter();
 
     // The World knows the buildings, the character knows its World.
-    const Building* workplace = character.GetWorld().FindWorkplaceOf(character);
+    Building* workplace = character.GetWorld().FindWorkplaceOf(character);
     if (workplace == nullptr)
     {
         TraceLog(LOG_WARNING, "AI: %s has no workplace to go to", character.GetName().c_str());
@@ -61,6 +107,10 @@ void WorkingState::Enter(AIController& controller)
     if (workplace->GetType() == BuildingType::Factory)
     {
         controller.RunBehaviorTree(CreateFactoryWorkerTree(*workplace));
+    }
+    else if (workplace->GetType() == BuildingType::Bakery)
+    {
+        controller.RunBehaviorTree(CreateBakerTree(*workplace));
     }
     else
     {

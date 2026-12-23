@@ -29,11 +29,16 @@ enum class WallSide
     Right      // the wall on the right of the screen (biggest x)
 };
 
+// ---------------- Factory only ----------------
 struct AssemblyLine
 {
     Rectangle machine;      // the grey rectangle drawn on the floor, in pixels
     Vector2 workLocation;   // where the worker stands, next to the machine and not on top of it
 };
+
+// ---------------- Bakery only ----------------
+
+
 
 class Building
 {
@@ -128,6 +133,22 @@ public:
     /// <param name="workLocation">Where the worker of this line stands, in pixels.</param>
     void AddAssemblyLine(Rectangle machine, Vector2 workLocation);
 
+    // ---------------- Bakery (bakeries only) ----------------
+
+    /// <summary>
+    /// Places the oven and the front desk. The World calls it once, right after it builds the bakery.
+    /// </summary>
+    void SetBakeryLocations(Vector2 newOvenLocation, Vector2 newFrontDeskLocation);
+
+    Vector2 GetOvenLocation() const;
+    Vector2 GetFrontDeskLocation() const;
+
+    /// <summary>
+    /// The baker opens and closes the bakery.
+    /// </summary>
+    void SetOpen(bool newIsOpen);
+    bool IsOpen() const;
+
     // ---------------- Drawing ----------------
 
     /// <summary>
@@ -167,4 +188,10 @@ private:
 
     // The assembly lines. Only factories have some, for every other building the list stays empty.
     std::vector<AssemblyLine> assemblyLines;
+
+    // Only used by a bakery.
+    Vector2 ovenLocation = { 0.0f, 0.0f };        // at the back
+    Vector2 frontDeskLocation = { 0.0f, 0.0f };   // just behind the door
+    bool isOpen = false;
+
 };

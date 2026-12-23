@@ -5,6 +5,7 @@
 #include <memory>    // std::unique_ptr, every node owns its children
 #include <utility>   // std::move
 #include <vector>    // std::vector, the children of a composite node
+#include <functional>   // std::function, the question of a LoopUntil
 
 /// <summary>
 /// What a node answers every time it is Updated
@@ -99,6 +100,44 @@ public:
         this->currentChildIndex = 0;
         return NodeResult::Succeeded;
     }
+};
+
+
+/// <summary>
+/// Runs its one child again and again, until is finished is true
+/// The question is asked at every update, so it also stops a child that is in the middle of something.
+/// The tree would be deleted if it reaches end so this is a workaround restarting the tree
+/// </summary>
+template <typename OwnerType>
+class LoopUntil : public BehaviorTreeNode<OwnerType>
+{
+public:
+    /// <param name="isFinished">Receives the owner, returns true when the loop must stop.</param>
+    /// <param name="child">The node to repeat. The loop becomes its owner.</param>
+    LoopUntil(std::function<bool(OwnerType&)> isFinished, std::unique_ptr<BehaviorTreeNode<OwnerType>> child)
+        : isFinished(std::move(isFinished))
+        , child(std::move(child))
+    {
+    }
+
+    NodeResult Update(OwnerType& owner, float deltaTime) override
+    {
+        if (isFinished(owner))
+        {
+            return NodeResult::Succeeded;
+        }
+
+        // The result of the child does not matter: when it is done, the next update starts it again.
+        child->Update(owner, deltaTime);
+        return NodeResult::InProgress;
+    }
+
+private:
+    // The question that ends the loop.
+    std::function<bool(OwnerType&)> isFinished;
+
+    // The node that is repeated.
+    std::unique_ptr<BehaviorTreeNode<OwnerType>> child;
 };
 
 /// <summary>

@@ -224,6 +224,16 @@ bool AIController::IsBusy() const
     return isBusy;
 }
 
+void AIController::SetCalled(bool newIsCalled)
+{
+    isCalled = newIsCalled;
+}
+
+bool AIController::IsCalled() const
+{
+    return isCalled;
+}
+
 void AIController::RunBehaviorTree(std::unique_ptr<BehaviorTreeNode<AIController>> newBehaviorTree)
 {
     // The controller becomes the owner of the new tree. If a tree was still running,
@@ -231,6 +241,8 @@ void AIController::RunBehaviorTree(std::unique_ptr<BehaviorTreeNode<AIController
     behaviorTree = std::move(newBehaviorTree);
     // While a tree runs, the character is busy: the decision tree waits until the tree is done.
     SetBusy(true);
+    // A call from before this tree does not count anymore.
+    SetCalled(false);
 }
 
 void AIController::UpdateBehaviorTree(float deltaTime)

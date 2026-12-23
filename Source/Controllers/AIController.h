@@ -117,6 +117,17 @@ public:
     /// </summary>
     bool IsBusy() const;
 
+    /// <summary>
+    /// SetCalled(true) is a call: somebody needs this character
+    /// The task that answers the call sets it back to false.
+    /// </summary>
+    void SetCalled(bool newIsCalled);
+
+    /// <summary>
+    /// True while there is a call that nobody answered yet.
+    /// </summary>
+    bool IsCalled() const;
+
     // ---------------- Behavior tree (called by the state) ----------------
 
     /// <summary>
@@ -177,8 +188,10 @@ private:
     // True while a state must not be interrupted: the decision tree is not asked.
     bool isBusy = false;
 
+    // True while there is a call that nobody answered yet.
+    bool isCalled = false;
+
     // The behavior tree of the current state 
     // nullptr when the state has no tree, or when the tree finished.
     std::unique_ptr<BehaviorTreeNode<AIController>> behaviorTree;
-
 };

@@ -96,6 +96,10 @@ void World::CreateBuildings()
     const float bakeryTop = 90.0f;   // high enough that the way from the houses to the factory passes under it
     const float bakeryLeft = (factoryRightEdge + firstHouseLeft) / 2.0f - bakeryWidth / 2.0f; // btween factory and first building
     buildings.emplace_back("Bakery", BuildingType::Bakery, Rectangle{ bakeryLeft, bakeryTop, bakeryWidth, bakeryHeight }, WallSide::Bottom);
+    // The oven is in the back left corner, the front desk is just behind the door.
+    const float distanceFromWalls = 15.0f;
+    Building& bakery = buildings.back();
+    bakery.SetBakeryLocations({ bakeryLeft + distanceFromWalls, bakeryTop + distanceFromWalls }, { bakery.GetDoorPosition().x, bakeryTop + bakeryHeight - distanceFromWalls });
 }
 
 void World::CreateCharacters()
@@ -106,8 +110,13 @@ void World::CreateCharacters()
 	annaSchedule.workEndHour = 16;
     SpawnCharacterAtHome("Anna",  SKYBLUE, "House_1", "Factory", annaSchedule, 500);
 
+    // Clara is the baker. She works one hour longer than Anna, so the bakery is still open when Anna finishes.
+    Schedule claraSchedule;
+    claraSchedule.workStartHour = 10;
+    claraSchedule.workEndHour = 18;
+    SpawnCharacterAtHome("Clara", LIME, "House_2", "Bakery", claraSchedule, 500);
+
     // still placeholders
-    SpawnCharacterAtHome("Clara", LIME,    "House_2", "Restaurant");
     SpawnCharacterAtHome("Alex",   ORANGE,  "House_3", "Factory");
     SpawnCharacterAtHome("Bob", VIOLET,  "House_4", "Factory");
 }
@@ -170,6 +179,15 @@ void World::Update(float deltaTime)
     if (IsKeyPressed(KEY_NINE))
     {
         clock.SlowDown();
+    }
+    // Test only: B is a customer who enters the bakery, until the characters can do it themselves.
+    if (IsKeyPressed(KEY_B))
+    {
+        const Building* bakery = FindBuildingByName("Bakery");
+        if (bakery != nullptr && bakery->IsOpen())
+        {
+            CallWorkersOf(*bakery);
+        }
     }
 
 
@@ -251,10 +269,10 @@ const GameClock& World::GetClock() const
     return clock;
 }
 
-const Building* World::FindBuildingByName(const std::string& name) const
+Building* World::FindBuildingByName(const std::string& name)
 {
     // find it by name
-    for (const Building& building : buildings)
+    for (Building& building : buildings)
     {
         if (building.GetName() == name)
         {
@@ -266,9 +284,9 @@ const Building* World::FindBuildingByName(const std::string& name) const
     return nullptr;
 }
 
-const Building* World::FindHomeOf(const Character& character) const
+const Building* World::FindHomeOf(const Character& character)
 {
-    for (const Building& building : buildings)
+    for (Building& building : buildings)
     {
 		// CHecks if the building is a house, and if it is owned by this character
         const bool isHouse = building.GetType() == BuildingType::House;
@@ -284,7 +302,7 @@ const Building* World::FindHomeOf(const Character& character) const
     return nullptr;
 }
 
-const Building* World::FindWorkplaceOf(const Character& character) const
+Building* World::FindWorkplaceOf(const Character& character)
 {
     // No job
     if (character.GetWorkplaceName().empty())
@@ -294,6 +312,17 @@ const Building* World::FindWorkplaceOf(const Character& character) const
 
     // The workplace is found by its name, like any other building.
     return FindBuildingByName(character.GetWorkplaceName());
+}
+
+void World::CallWorkersOf(const Building& building)
+{
+    for (const std::unique_ptr<Character>& character : characters)
+    {
+        if (character->GetWorkplaceName() == building.GetName())
+        {
+            character->GetController().SetCalled(true);
+        }
+    }
 }
 
 void World::SendEveryoneToWork(bool shouldRun)

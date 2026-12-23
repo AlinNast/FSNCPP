@@ -56,21 +56,27 @@ public:
     /// </summary>
     /// <param name="name">The name to look for, Case sensitive</param>
     /// <returns>The building, or nullptr if no building has this name.</returns>
-    const Building* FindBuildingByName(const std::string& name) const;
+    Building* FindBuildingByName(const std::string& name);
 
     /// <summary>
     /// Finds the house owned by this character.
     /// </summary>
     /// <param name="character">The character whose home we want.</param>
     /// <returns>The house, or nullptr if the character does not own a house (yet).</returns>
-    const Building* FindHomeOf(const Character& character) const;
+    const Building* FindHomeOf(const Character& character);
 
     /// <summary>
     /// Finds the building where this character works
     /// </summary>
     /// <param name="character">The character whose workplace we want.</param>
     /// <returns>The building, or nullptr if the character has no job or its workplace does not exist.</returns>
-    const Building* FindWorkplaceOf(const Character& character) const;
+    Building* FindWorkplaceOf(const Character& character);
+
+    /// <summary>
+    /// Calls everybody who works in this building
+    /// </summary>
+    /// <param name="building">The building whose workers are called.</param>
+    void CallWorkersOf(const Building& building);
 
 private:
     /// <summary>
